@@ -498,6 +498,13 @@
       "when": 1790888188263,
       "tag": "0070_statistikk_grunnlag",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1790889142324,
+      "tag": "0071_statistikk_indekser",
+      "breakpoints": true
     }
   ]
 }
