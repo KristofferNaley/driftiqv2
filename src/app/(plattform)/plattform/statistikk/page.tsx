@@ -14,6 +14,7 @@ import {
 } from "@/lib/statistikkregler";
 import { Ramme } from "../ramme";
 import { Sporsmal } from "./deler";
+import { KundehelseFane, kundehelseCsv } from "./kundehelse";
 import { OversiktFane, oversiktCsv } from "./oversikt";
 
 /**
@@ -56,6 +57,7 @@ type Visning = {
 };
 const VISNINGER: Partial<Record<Fane, Visning>> = {
   oversikt: { vis: (d, p) => <OversiktFane data={d} periodeTekst={p} />, csv: oversiktCsv },
+  kundehelse: { vis: (d) => <KundehelseFane data={d} />, csv: kundehelseCsv },
 };
 const SYNLIGE = FANER.filter((f) => VISNINGER[f.nokkel]);
 
