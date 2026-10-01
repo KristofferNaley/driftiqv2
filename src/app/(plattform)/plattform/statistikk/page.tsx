@@ -16,6 +16,7 @@ import { Ramme } from "../ramme";
 import { Sporsmal } from "./deler";
 import { KundehelseFane, kundehelseCsv } from "./kundehelse";
 import { OversiktFane, oversiktCsv } from "./oversikt";
+import { SalgFane, salgCsv } from "./salg";
 
 /**
  * Statistikk — fem faner, ett spørsmål hver (BL-182, mockup i backlog-kortet).
@@ -58,6 +59,7 @@ type Visning = {
 const VISNINGER: Partial<Record<Fane, Visning>> = {
   oversikt: { vis: (d, p) => <OversiktFane data={d} periodeTekst={p} />, csv: oversiktCsv },
   kundehelse: { vis: (d) => <KundehelseFane data={d} />, csv: kundehelseCsv },
+  salg: { vis: (d) => <SalgFane data={d} />, csv: salgCsv },
 };
 const SYNLIGE = FANER.filter((f) => VISNINGER[f.nokkel]);
 
