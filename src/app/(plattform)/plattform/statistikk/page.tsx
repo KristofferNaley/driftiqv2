@@ -16,6 +16,7 @@ import { Ramme } from "../ramme";
 import { Sporsmal } from "./deler";
 import { KundehelseFane, kundehelseCsv } from "./kundehelse";
 import { OversiktFane, oversiktCsv } from "./oversikt";
+import { ProduktbrukFane, produktbrukCsv } from "./produktbruk";
 import { SalgFane, salgCsv } from "./salg";
 
 /**
@@ -60,6 +61,7 @@ const VISNINGER: Partial<Record<Fane, Visning>> = {
   oversikt: { vis: (d, p) => <OversiktFane data={d} periodeTekst={p} />, csv: oversiktCsv },
   kundehelse: { vis: (d) => <KundehelseFane data={d} />, csv: kundehelseCsv },
   salg: { vis: (d) => <SalgFane data={d} />, csv: salgCsv },
+  produktbruk: { vis: (d) => <ProduktbrukFane data={d} />, csv: produktbrukCsv },
 };
 const SYNLIGE = FANER.filter((f) => VISNINGER[f.nokkel]);
 
