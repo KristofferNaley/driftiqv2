@@ -206,7 +206,9 @@ tester leser. Glemmer du oppføringen, blir en **test** rød — ikke en kunde:
 
 **Ny modul:** nøkkel i `ALLE_MODULER` **og** menypunkt i `MENY` (ellers usynlig — ikonet er
 et lucide-navn som *streng*, så fila er React-fri), vurder `AV_SOM_STANDARD`, og `modul:` i
-alle rutene. Omdøpes en nøkkel, må `GAMLE_ALIASER` få en oppføring — ellers låses kunder
+alle rutene. Har modulen en egen tabell for det kundene registrerer, skal den inn i
+`REGISTRERINGER` i `src/lib/statistikk.ts` med en `(org_id, tidspunkt)`-indeks — ellers
+måles bruken bare fra hendelsesloggen, og Statistikk viser den som ubrukt. Omdøpes en nøkkel, må `GAMLE_ALIASER` få en oppføring — ellers låses kunder
 med eksplisitt lagret modulliste ute.
 
 ### Fillagring
@@ -291,7 +293,7 @@ klientkomponenter trenger, ligger i **importfrie filer** — `nivaer.ts`,
 `orgnr.ts`, `brreg.ts`, `aktor.ts`, `urler.ts`, `laderegler.ts`, `easee.ts`, `regnskap.ts`,
 `okonomiregler.ts`, `prisregler.ts`, `kontraktregler.ts`, `enhetnavn.ts`,
 `oppslagstavleregler.ts`, `avfallsregler.ts`, `tavlemaler.ts`, `vaerregler.ts`,
-`selskapsform.ts`, `kundehandlinger.ts`, `leadregler.ts`. Ikke gi dem
+`selskapsform.ts`, `kundehandlinger.ts`, `leadregler.ts`, `statistikkregler.ts`. Ikke gi dem
 server-importer: verken tsc eller lint ser bruddet, symptomet er `Can't resolve 'dns'` i
 bygget.
 

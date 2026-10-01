@@ -27,8 +27,8 @@ Tellerne kommer fra `/api/plattform/tellere`.
 
 | Side | Hva den er til |
 |---|---|
-| I dag | Arbeidsliste. «Krever handling» samler punkter fra hele plattformen (disk over 85 %, jobb som feilet siste kjøring, innmelding ubesvart mer enn én arbeidsdag, besvart sak som har stått stille i 14 dager, kunde uten e-post (ikke demo), aktiv support-økt), hver med knapp dit det løses. Reglene og grensene står i `src/lib/idag.ts`. Under kortet: nye leads, innmeldinger og support-økter siden forrige innlogging (nest siste `innlogget` i `auth_events`; eldre enn 90 dager vises som «siste 90 dager»). Plattformtallene som sto her, er øverst på Statistikk. |
-| Statistikk | Forretning og produktbruk: nøkkeltall, kundehelse, ukesaktivitet, modulbruk. Demo-kunder kan slås av og på i nøkkeltallene; grafene holder dem alltid utenfor. Inaktive kunder regnes ikke som «ekte». |
+| I dag | Arbeidsliste. «Krever handling» samler punkter fra hele plattformen (disk over 85 %, jobb som feilet siste kjøring, innmelding ubesvart mer enn én arbeidsdag, besvart sak som har stått stille i 14 dager, kunde uten e-post (ikke demo), aktiv support-økt), hver med knapp dit det løses. Reglene og grensene står i `src/lib/idag.ts`. Under kortet: nye leads, innmeldinger og support-økter siden forrige innlogging (nest siste `innlogget` i `auth_events`; eldre enn 90 dager vises som «siste 90 dager»). Nøkkeltallene som sto her, er flyttet inn i Statistikk-fanene. |
+| Statistikk | Fem faner med ett spørsmål hver: Oversikt, Kundehelse, Salg, Produktbruk og Support. Se «Statistikk» under. |
 | Leads | Salgsløpet ny → kontaktet → kvalifisert → kunde. Her opprettes nye kunder (se «Ny kunde»). |
 | Innmeldinger | Innmeldinger fra «Meld feil» i appen (feil, forslag, spørsmål), med tråd mot melderen og interne notater. «Løst» sender e-post til melderen. Telleren i menyen er saker der kunden venter på svar: ikke løst og ingen melding til kunden ennå, samme regel som «Ubesvart» på siden. Stien er fortsatt `/plattform/saker`. |
 | Kunder | Kundelista og kundesiden — se under. |
@@ -130,6 +130,31 @@ utløpstid, begrunnelse og «Avslutt».
   alle kundene kontoen sitter i.
 - **Innsynslogg** — de 20 siste support-sesjonene mot kunden: hvem, begrunnelse, start og
   slutt («pågår»).
+
+## Statistikk
+
+Fem faner med ett spørsmål hver. Periode (3 mnd, 12 mnd, Alt) og «Ta med demo- og
+testkunder» (av som standard) gjelder **alle tall på siden**. Valgene står i URL-en, så en
+lenke viser det samme. «Eksporter CSV» laster ned fanen du står på.
+
+- **Oversikt**, «Vokser forretningen?»: avtalt årlig inntekt (låste avtalepriser fra
+  avtalehistorikken, ikke listepris) med endring i perioden, betalende og pilot med navn,
+  andeler under forvaltning, hvem som trenger oppfølging, inntekt per måned og fornyelser
+  de neste 6 månedene (krever «Neste fornyelse» på avtalen).
+- **Kundehelse**, «Hvilke kunder står i fare for å slutte?»: én rad per aktiv kunde. Reglene
+  og grensene står i `src/lib/statistikkregler.ts` og forklares under tabellen. Plattform-
+  brukere og agentkontoer teller ikke som innlogging.
+- **Salg**, «Hvor faller leadene av?»: trakt for leadene registrert i perioden, median dager
+  per overgang (fra `lead_status_changes`), kilder og avslagsgrunner. Leads har ingen
+  demoflagg, så bryteren virker ikke her.
+- **Produktbruk**, «Hvilke moduler brukes faktisk?»: slått på mot brukt siste 30 dager, med
+  navn på kundene som ikke bruker modulen, registreringer per måned og AI-rådgiveren i tokens.
+- **Support**, «Holder vi det vi lover?»: innmeldinger, åpne saker, snitt svartid mot målet
+  samme arbeidsdag og svartid per måned. Svartiden regnes i arbeidsdager brukt (svar samme
+  dag = 1); etter kl. 16 og i helga er fristen neste arbeidsdag.
+
+Statistikk teller bare **antall** rader per kunde og tidspunkt i modultabellene
+(`REGISTRERINGER` i `lib/statistikk.ts`), aldri innholdet, også uten support-modus.
 
 ## Aktiv vs. demo
 

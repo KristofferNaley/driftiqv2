@@ -9,6 +9,26 @@ Beslutninger fra før denne fila (28.09.2026) står der de ble tatt: `README.md`
 
 ---
 
+## 01.10.2026 — Statistikk: egne SVG-grafer, demofilter i SQL, indekser i håndskrevet migrasjon (BL-182)
+
+**Hva:** Grafene på Statistikk er fire små SVG-komponenter (`statistikk/grafer.tsx`), ikke et
+grafbibliotek. Demofilteret virker i spørringene via utvalget av kunder
+(`hentUtvalg` i `lib/statistikk.ts`), ikke i klienten. Modultabellene fikk
+`(org_id, tidspunkt)`-indekser i en håndskrevet migrasjon (0071).
+
+**Hvorfor:** Repoet hadde ikke noe grafbibliotek, og grafene er én linje og én stolpeserie
+med tooltip. Et filter i klienten kan bare filtrere det serveren sendte, og var grunnen til at
+nøkkeltall og grafer før viste ulike tall for det samme. Uten indeks på `org_id` ble hver
+telling seq scan på tvers av alle kunder, og det samme gjelder RLS-policyene.
+
+**Alternativer:**
+- *Recharts eller Chart.js.* Forkastet: en ny avhengighet på flere hundre kB for fem grafer, og
+  temafargene måtte uansett vært koblet inn for hånd.
+- *Sende alle kunder til klienten og filtrere der (slik den gamle siden gjorde).* Forkastet:
+  det er nettopp det som ga to sannheter.
+- *Indeksene i skjemafilene.* Forkastet her: 14 skjemafiler ville endret seg for noe som er
+  ytelse og ikke modell. Samme valg som indeksene i 0055.
+
 ## 01.10.2026 — Avtalehistorikk i egen tabell, ikke månedlig snapshot (BL-182)
 
 **Hva:** «Avtalt årlig inntekt per måned» i Statistikk regnes fra

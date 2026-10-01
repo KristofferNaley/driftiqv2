@@ -18,6 +18,7 @@ import { KundehelseFane, kundehelseCsv } from "./kundehelse";
 import { OversiktFane, oversiktCsv } from "./oversikt";
 import { ProduktbrukFane, produktbrukCsv } from "./produktbruk";
 import { SalgFane, salgCsv } from "./salg";
+import { SupportFane, supportCsv } from "./support";
 
 /**
  * Statistikk — fem faner, ett spørsmål hver (BL-182, mockup i backlog-kortet).
@@ -62,6 +63,7 @@ const VISNINGER: Partial<Record<Fane, Visning>> = {
   kundehelse: { vis: (d) => <KundehelseFane data={d} />, csv: kundehelseCsv },
   salg: { vis: (d) => <SalgFane data={d} />, csv: salgCsv },
   produktbruk: { vis: (d) => <ProduktbrukFane data={d} />, csv: produktbrukCsv },
+  support: { vis: (d) => <SupportFane data={d} />, csv: supportCsv },
 };
 const SYNLIGE = FANER.filter((f) => VISNINGER[f.nokkel]);
 
