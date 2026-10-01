@@ -83,6 +83,9 @@ export default ts.config(
         KeyboardEvent: "readonly",
         MouseEvent: "readonly",
         HTMLDivElement: "readonly",
+        // SVG-grafene på Statistikk (`useRef<SVGSVGElement>`, pekerhendelser på `<rect>`).
+        SVGSVGElement: "readonly",
+        SVGRectElement: "readonly",
         Node: "readonly",
         Element: "readonly",
         HTMLAnchorElement: "readonly",
