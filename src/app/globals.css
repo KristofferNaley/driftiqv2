@@ -3223,36 +3223,140 @@ textarea.qr-input { resize: vertical; }
   .dp-halv, .dp-full { grid-column: span 2; }
 }
 
-.dash-plass.redigerer { cursor: grab; }
-.dash-plass.redigerer > *:not(.dash-verktoy) { outline: 1px dashed var(--border); border-radius: 12px; }
-.dash-plass.drar { opacity: 0.45; }
+/* --- Dashbord: tilpasning (BL-184) -----------------------------------------------------
+   Panel til høyre på PC, ark nederfra på mobil (grensen 760px ligger også i `useMobil`).
+   Kortene i rutenettet er ikke lenger flyttbare; alt skjer i lista her. */
+.dash-plass.dt-markert > * {
+  outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 12px;
+}
 
-.dash-verktoy {
-  position: absolute; top: -9px; right: -6px; z-index: 5;
-  display: flex; gap: 4px; flex: 0 0 auto;
+/* Står etter `.app-body > *:not(.app-aside)` og vinner derfor over flex: 1. */
+.app-body > .dt-panel {
+  flex: 0 0 340px; width: 340px; min-height: 0;
+  display: flex; flex-direction: column;
+  border-left: 1px solid var(--border); background: var(--surface);
 }
-.dash-str, .dash-fjern {
-  display: flex; align-items: center; justify-content: center;
-  height: 22px; min-width: 22px; padding: 0 6px; border-radius: 6px;
-  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-  font-family: var(--font-sans); font-size: 10px; font-weight: 700; cursor: pointer;
+.dt-hode { padding: 16px 18px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.dt-hode h2 { margin: 0; font-size: var(--fs-md); font-weight: 700; }
+.dt-hode p { margin: 3px 0 0; font-size: var(--fs-label); color: var(--muted); }
+.dt-liste { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 10px 12px; }
+.dt-seksjon {
+  font-size: var(--fs-label); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted); padding: 14px 6px 6px;
 }
-.dash-str:hover { border-color: var(--accent); color: var(--accent); }
-.dash-fjern:hover { border-color: var(--danger); color: var(--danger); }
+.dt-tom { font-size: var(--fs-sm); color: var(--muted); padding: 6px; }
 
-.dash-bibliotek {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 10px; padding: 14px;
+.dt-rad {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 4px 8px; align-items: center;
+  padding: 8px 6px; border-radius: 10px; background: var(--surface); position: relative;
 }
-.dash-tilgjengelig {
-  display: flex; flex-direction: column; gap: 3px; align-items: flex-start;
-  padding: 11px 13px; border: 1px dashed var(--border); border-radius: 10px;
-  background: none; color: inherit; cursor: pointer;
-  font-family: var(--font-sans); text-align: left;
+.dt-rad + .dt-rad { margin-top: 2px; }
+.dt-rad:hover { background: var(--surface2); }
+.dt-rad-skjult, .dt-rad-mobil { grid-template-columns: minmax(0, 1fr) auto; }
+.dt-rad-skjult .dt-navn { color: var(--muted); }
+.dt-drar {
+  z-index: 3;
+  background: linear-gradient(rgba(var(--accent-rgb), 0.14), rgba(var(--accent-rgb), 0.14)), var(--surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
-.dash-tilgjengelig:hover { border-color: var(--accent); border-style: solid; }
-.dash-tilgjengelig-navn { font-size: var(--fs-sm); font-weight: 600; }
-.dash-tilgjengelig-under { font-size: var(--fs-label); color: var(--muted); }
+.dt-navn { min-width: 0; font-size: var(--fs-sm); font-weight: 600; overflow-wrap: anywhere; }
+.dt-navn small { display: block; font-size: var(--fs-label); font-weight: 400; color: var(--muted); }
+.dt-knapper { display: flex; gap: 6px; align-items: center; }
+
+.dt-handtak, .dt-ikon, .dt-legg-til, .dt-segment button {
+  font-family: var(--font-sans); color: inherit; cursor: pointer;
+}
+/* touch-action: none, ellers tar nettleseren fingeren som scrolling før pointermove kommer. */
+.dt-handtak {
+  display: grid; place-items: center; width: 24px; height: 32px; padding: 0;
+  border: none; border-radius: 6px; background: none; color: var(--muted);
+  touch-action: none; user-select: none; cursor: grab;
+}
+.dt-handtak:hover { color: var(--text); }
+.dt-drar .dt-handtak { cursor: grabbing; }
+.dt-ikon {
+  display: grid; place-items: center; width: 30px; height: 30px; padding: 0;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--muted);
+}
+.dt-ikon:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+.dt-ikon:disabled { opacity: 0.35; cursor: not-allowed; }
+.dt-skjul:hover:not(:disabled) { color: var(--danger); border-color: var(--danger); }
+.dt-legg-til {
+  border: 1px dashed var(--border); border-radius: 8px; background: none; color: var(--accent);
+  padding: 5px 10px; font-size: var(--fs-label); font-weight: 600;
+}
+.dt-legg-til:hover { border-style: solid; border-color: var(--accent); }
+
+.dt-bredde {
+  grid-column: 2 / -1; display: flex; gap: 8px; align-items: center;
+  font-size: var(--fs-label); color: var(--muted);
+}
+.dt-segment { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.dt-segment button {
+  border: none; background: var(--surface); color: var(--muted);
+  padding: 4px 10px; font-size: var(--fs-label);
+}
+.dt-segment button + button { border-left: 1px solid var(--border); }
+.dt-segment button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+
+.dt-handtak:focus-visible, .dt-ikon:focus-visible, .dt-legg-til:focus-visible,
+.dt-segment button:focus-visible, .dt-bryter:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+.dt-fot {
+  display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  padding: 12px 18px; border-top: 1px solid var(--border); flex-shrink: 0;
+}
+.dt-bekreft { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: var(--fs-sm); }
+.dt-ark .dt-bekreft { width: 100%; }
+.dt-ark .dt-bekreft span { flex: 1 1 100%; }
+
+/* Av/på-bryter i arket. */
+.dt-bryter {
+  appearance: none; -webkit-appearance: none; margin: 0; flex: none; cursor: pointer;
+  width: 44px; height: 26px; border-radius: 999px; background: var(--border); position: relative;
+  border: 1px solid var(--border);
+}
+.dt-bryter::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+  border-radius: 50%; background: #fff; transition: left 0.15s;
+}
+.dt-bryter:checked { background: var(--accent); border-color: var(--accent); }
+.dt-bryter:checked::after { left: 20px; }
+
+/* Arket på mobil. Fast over alt; bakgrunnen lukker ved trykk. */
+.dt-ark-bakgrunn {
+  position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.55);
+  display: flex; align-items: flex-end;
+}
+.dt-ark {
+  width: 100%; max-height: 85dvh; display: flex; flex-direction: column;
+  background: var(--surface); border-radius: 18px 18px 0 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  animation: dt-opp 0.22s ease-out;
+}
+@keyframes dt-opp { from { transform: translateY(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dt-ark { animation: none; } }
+.dt-grep { width: 40px; height: 4px; border-radius: 2px; background: var(--border); margin: 8px auto 0; flex-shrink: 0; }
+/* Minst 36 × 36 trykkflate på mobil (BL-184). */
+.dt-ark .dt-ikon { width: 36px; height: 36px; }
+.dt-ark .dt-rad { min-height: 52px; }
+/* Bryteren ser lik ut, men en gjennomsiktig kant gjør trykkflaten 54 × 36. */
+.dt-ark .dt-bryter {
+  width: 54px; height: 36px; border: 5px solid transparent; background-clip: padding-box;
+}
+.dt-ark .dt-bryter:checked { border-color: transparent; }
+.dt-ark .dt-bryter::after { top: 3px; left: 3px; }
+.dt-ark .dt-bryter:checked::after { left: 21px; }
+.dt-ark .dt-fot .btn { min-height: 40px; }
+
+.dt-melding {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 70;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 10px;
+  font-size: var(--fs-sm); max-width: calc(100vw - 32px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
 
 /* Plattformmenyen: ikon + tekst, som i kunde-appen. */
 .pf-lenke { display: flex; align-items: center; gap: 11px; }
@@ -5273,7 +5377,7 @@ textarea.qr-input { resize: vertical; }
 @media print {
   .sidebar, .topbar, .app-subnav, .btn, .sjekkpunkt-handlinger, .sp-fjern,
   .vr-bunn, .vr-leggtil, .vr-valg, .print-skjul,
-  .tilbake-lenke, .sidebar-backdrop { display: none !important; }
+  .tilbake-lenke, .sidebar-backdrop, .dt-panel, .dt-ark-bakgrunn, .dt-melding { display: none !important; }
   .app-shell { display: block; }
   .app-main, .app-body, .page-content { display: block; overflow: visible; height: auto; }
   .page-content { padding: 0; max-width: none; }

@@ -11,7 +11,7 @@
 
 /**
  * Bredde som andel av firekolonners rutenett: `smal` = 1 av 4, `halv` = 2 av 4, `full` = 4 av 4.
- * På smale skjermer har rutenettet to kolonner, så `halv` og `full` blir like der — derfor
+ * På smale skjermer har rutenettet to kolonner, så `halv` og `full` blir like der. Derfor
  * velges bredde bare på PC.
  */
 export const BREDDER = ["smal", "halv", "full"] as const;
@@ -35,7 +35,7 @@ export type Widgetdef = {
   type: Korttype;
   /**
    * Modulen widgeten krever. Er den av for kunden, vises widgeten verken på dashbordet eller
-   * i tilpasningspanelet — en forside som tilbyr Parkering til et lag uten parkering er støy.
+   * i tilpasningspanelet. En forside som tilbyr Parkering til et lag uten parkering er støy.
    */
   modul?: string;
 };
@@ -65,7 +65,7 @@ export const WIDGETS: Readonly<Record<string, Widgetdef>> = Object.fromEntries(
 );
 
 /**
- * Ett kort i oppsettet. Skjulte kort blir liggende i lista med `synlig: false` — da kan de
+ * Ett kort i oppsettet. Skjulte kort blir liggende i lista med `synlig: false`. Da kan de
  * legges til igjen uten å tilbakestille alt, og de beholder bredden sin.
  */
 export type Kortvalg = { nokkel: string; bredde: Bredde; synlig: boolean };
@@ -89,7 +89,7 @@ export const STANDARDKORT: readonly string[] = [
  * Legger til kortene oppsettet ikke nevner, som skjulte, i `WIDGETDEFS`-rekkefølge.
  *
  * Derfor dukker et nytt kort i produktet opp som skjult hos den som har tilpasset (de har valgt
- * sin forside), og som synlig hos den som bruker standarden — så lenge det står i
+ * sin forside), og som synlig hos den som bruker standarden, så lenge det står i
  * `STANDARDKORT`.
  */
 function medAlleKort(oppsett: Kortvalg[]): Kortvalg[] {
@@ -119,11 +119,11 @@ export function standardoppsett(): Kortvalg[] {
  * Renser en rå liste til et gyldig oppsett. Brukes både på det som lagres og det som leses.
  *
  * Leser tre formater: dagens (`bredde`, `synlig`), BL-137 (`storrelse: s|m|l`) og v1
- * (`key`, `size`). De to eldste hadde ikke skjulte kort — det som sto i lista var synlig.
+ * (`key`, `size`). De to eldste hadde ikke skjulte kort: det som sto i lista var synlig.
  *
  * Ukjente nøkler og ugyldige bredder siles bort i stedet for å velte visningen: en widget
  * som fjernes fra koden skal ikke gjøre dashbordet til en feilmelding for alle som hadde den
- * i oppsettet sitt. Er ingenting gyldig igjen, er svaret `null` — «ikke tilpasset».
+ * i oppsettet sitt. Er ingenting gyldig igjen, er svaret `null`, altså «ikke tilpasset».
  */
 export function rensOppsett(rader: unknown): Kortvalg[] | null {
   if (!Array.isArray(rader)) return null;
@@ -162,7 +162,7 @@ export function lesOppsett(json: string | null | undefined): Kortvalg[] | null {
 // --- Endringer i oppsettet -----------------------------------------------------------------
 // Rene funksjoner: tar et oppsett, gir et nytt. Brukes av panelet og testes direkte.
 //
-// `vises` sier hvilke kort brukeren faktisk ser i lista — synlige kort for moduler som er
+// `vises` sier hvilke kort brukeren faktisk ser i lista. Synlige kort for moduler som er
 // slått av, teller ikke. Flytting skjer blant DEM, og de andre beholder plassene sine;
 // ellers kunne «flytt opp» bytte plass med et usynlig kort og se ut som ingenting.
 

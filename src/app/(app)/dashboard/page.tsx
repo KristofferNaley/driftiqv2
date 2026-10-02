@@ -21,16 +21,10 @@ import {
 import Layout from "@/components/Layout";
 import { useOkt } from "@/components/OktProvider";
 import { modulErAktivert } from "@/lib/moduler";
-import {
-  BREDDER,
-  WIDGETS,
-  leggTil,
-  skjul,
-  standardoppsett,
-  type Kortvalg,
-} from "@/lib/dashbordwidgets";
+import { WIDGETS, standardoppsett, type Kortvalg } from "@/lib/dashbordwidgets";
 import { Feil, Tom, dato, useOrgData } from "@/components/felles";
 import { dashbord, type Dashbord } from "@/lib/klient";
+import { Tilpass, type Endre } from "./Tilpass";
 
 /**
  * Dashbordet.
@@ -39,8 +33,9 @@ import { dashbord, type Dashbord } from "@/lib/klient";
  * felt kunden ikke har. Forskjellen på `null` og tom liste er hele poenget: uten den ville
  * en kunde uten Avvik sett «0 åpne avvik» i stedet for ingenting.
  *
- * v1 har et lagret, redigerbart oppsett per bruker (`users.dashboard_layout`) med
- * drag-and-drop og en widgetkatalog. Det er ikke portert ennå — her er standardoppsettet.
+ * Oppsettet (rekkefølge, bredde, synlig) er per bruker og per lag, og lagres på
+ * medlemskapet. Det endres i `Tilpass` (panel på PC, ark på mobil), aldri ved å dra kortene
+ * i rutenettet: HTML-dra og slipp virker ikke med finger i Safari på iPhone (FM-0003).
  */
 
 const ALVOR: Record<string, string> = {
@@ -62,23 +57,36 @@ export default function Dashbord() {
   const orgId = aktivOrg?.id;
 
   const [oppsett, setOppsett] = useState<Kortvalg[] | null>(null);
-  const [redigerer, setRedigerer] = useState(false);
-  const [drar, setDrar] = useState<string | null>(null);
+  const [tilpasser, setTilpasser] = useState(false);
+  const mobil = useMobil();
   const [lagringsfeil, setLagringsfeil] = useState<string | null>(null);
+  const [markert, setMarkert] = useState<string | null>(null);
+  const [melding, setMelding] = useState<string | null>(null);
+  const markeringTid = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const meldingTid = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   /**
    * Speiler `oppsett`.
    *
-   * To raske endringer — fjern og så størrelse — havner ellers i samme render og lukker
-   * begge over den samme gamle lista, så den siste overskriver den første. Samme felle som
-   * i v1, og løsningen der var også en ref.
+   * To raske endringer (to trykk på pila) havner ellers i samme render og lukker begge over
+   * den samme gamle lista, så den siste overskriver den første. Samme felle som i v1, og
+   * løsningen der var også en ref.
    */
   const oppsettRef = useRef<Kortvalg[] | null>(null);
+
+  /**
+   * Lagringene i kø. Pilene inviterer til fem trykk på rad; sendt parallelt kan et eldre
+   * PUT komme fram sist og bli stående som det lagrede oppsettet.
+   */
+  const lagringsko = useRef<Promise<unknown>>(Promise.resolve());
 
   const erPa = useCallback(
     (modul?: string) => !modul || modulErAktivert(aktivOrg?.enabledModules ?? null, modul as never),
     [aktivOrg],
   );
+
+  /** Kortet tegnes: synlig, og modulen er på. Kort for avslåtte moduler beholder plassen sin. */
+  const vises = useCallback((k: Kortvalg) => k.synlig && erPa(WIDGETS[k.nokkel]?.modul), [erPa]);
 
   const standard = useMemo(() => standardoppsett(), []);
 
@@ -103,65 +111,78 @@ export default function Dashbord() {
     };
   }, [orgId, standard]);
 
-  /** Lagrer optimistisk: flyttingen skal føles umiddelbar, ikke vente på nettverket. */
-  const lagre = useCallback(
-    (endre: (forrige: Kortvalg[]) => Kortvalg[]) => {
-      const neste = endre(oppsettRef.current ?? standard);
-      oppsettRef.current = neste;
-      setOppsett(neste);
-      setLagringsfeil(null);
-      if (orgId) {
-        dashbord
-          .settOppsett(orgId, neste)
-          .catch(() =>
-            setLagringsfeil("Oppsettet ble ikke lagret. Endringen gjelder til du laster siden på nytt."),
-          );
-      }
+  useEffect(
+    () => () => {
+      clearTimeout(markeringTid.current);
+      clearTimeout(meldingTid.current);
     },
-    [orgId, standard],
+    [],
   );
+
+  const visMelding = useCallback((tekst: string) => {
+    setMelding(tekst);
+    clearTimeout(meldingTid.current);
+    meldingTid.current = setTimeout(() => setMelding(null), 3000);
+  }, []);
+
+  function send(neste: Kortvalg[] | null, feiltekst: string) {
+    if (!orgId) return;
+    lagringsko.current = lagringsko.current
+      .then(() => dashbord.settOppsett(orgId, neste))
+      .catch(() => setLagringsfeil(feiltekst));
+  }
+
+  /**
+   * Endrer og lagrer optimistisk: flyttingen skal føles umiddelbar, ikke vente på nettverket.
+   * Kortet som ble endret, markeres kort i rutenettet, så man ser hvor det havnet.
+   */
+  const lagre: Endre = (endre, nokkel) => {
+    const neste = endre(oppsettRef.current ?? standard);
+    oppsettRef.current = neste;
+    setOppsett(neste);
+    setLagringsfeil(null);
+    send(neste, "Oppsettet ble ikke lagret. Endringen gjelder til du laster siden på nytt.");
+    if (nokkel) {
+      setMarkert(nokkel);
+      clearTimeout(markeringTid.current);
+      markeringTid.current = setTimeout(() => setMarkert(null), 700);
+    }
+  };
 
   /**
    * NULLSTILLER lagringen, i stedet for å lagre standarden som et eget oppsett.
    *
-   * Forskjellen er ikke synlig i dag, men blir det: legges en widget til standarden senere,
-   * ville en som hadde «tilbakestilt» sittet fast med gårsdagens forside for alltid.
+   * Legges et kort til standarden senere, ville en som hadde «tilbakestilt» ellers sittet
+   * fast med gårsdagens forside for alltid.
    */
-  async function tilbakestill() {
-    oppsettRef.current = [...standard];
-    setOppsett([...standard]);
+  function tilbakestill() {
+    oppsettRef.current = standard;
+    setOppsett(standard);
     setLagringsfeil(null);
-    if (orgId) {
-      await dashbord
-        .settOppsett(orgId, null)
-        .catch(() => setLagringsfeil("Oppsettet ble ikke tilbakestilt."));
-    }
+    send(null, "Oppsettet ble ikke tilbakestilt.");
+    visMelding("Oppsettet er tilbakestilt til standard.");
   }
 
-  function slipp(mal: string) {
-    if (!drar || drar === mal) return;
-    lagre((forrige) => {
-      const flyttet = forrige.find((w) => w.nokkel === drar);
-      if (!flyttet) return forrige;
-      const uten = forrige.filter((w) => w.nokkel !== drar);
-      const i = uten.findIndex((w) => w.nokkel === mal);
-      return [...uten.slice(0, i), flyttet, ...uten.slice(i)];
-    });
-    setDrar(null);
-  }
+  const lukk = useCallback(
+    (ferdig: boolean) => {
+      setTilpasser(false);
+      if (ferdig) visMelding("Oppsettet er lagret");
+    },
+    [visMelding],
+  );
 
-  // Widgets for moduler som er slått av siden oppsettet ble lagret, skal ikke tegnes.
-  const synlige = (oppsett ?? []).filter((w) => w.synlig && erPa(WIDGETS[w.nokkel]?.modul));
-  const bibliotek = (oppsett ?? [])
-    .filter((w) => !w.synlig && erPa(WIDGETS[w.nokkel]?.modul))
-    .map((w) => WIDGETS[w.nokkel]!);
+  const synlige = (oppsett ?? []).filter(vises);
 
   return (
     <Layout
       tittel="Dashboard"
       handlinger={
-        <button className="btn btn-ghost" onClick={() => setRedigerer((v) => !v)}>
-          {redigerer ? "Ferdig" : "Tilpass"}
+        <button
+          className="btn btn-ghost"
+          aria-expanded={tilpasser}
+          onClick={() => setTilpasser((v) => !v)}
+        >
+          {tilpasser && !mobil ? "Lukk" : "Tilpass"}
         </button>
       }
     >
@@ -173,8 +194,8 @@ export default function Dashbord() {
         ) : (
           <>
             {/* Dashbordbanneret fra Innstillinger → Generelt. Bare et bilde, aldri et krav:
-                uten banner starter siden rett på widgetene. Navnet ligger oppå som i v1 —
-                en ren span, aldri en lenke: lag som heter noe adresseaktig
+                uten banner starter siden rett på widgetene. Navnet ligger oppå som i v1:
+                en ren span, aldri en lenke. Lag som heter noe adresseaktig
                 («Håsteinsgate 9») ble av og til gjort trykkbare av iOS i v1. Beltet er
                 formatDetection i rot-layouten; bukseselene er pointer-events i CSS-en. */}
             {data.banner && orgId && (
@@ -184,92 +205,61 @@ export default function Dashbord() {
                 <span className="dash-banner-navn">{aktivOrg?.name}</span>
               </div>
             )}
-            {redigerer && (
-              <div className="tips-stripe">
-                <span style={{ fontSize: "var(--fs-sm)", lineHeight: 1.6 }}>
-                  ✥ Dra kortene for å endre rekkefølge. Klikk på størrelsen for å bytte bredde,
-                  eller ✕ for å fjerne. Oppsettet gjelder bare deg, i dette laget.
-                </span>
-                <button className="btn btn-ghost" onClick={() => void tilbakestill()}>
-                  Tilbakestill
-                </button>
-              </div>
-            )}
 
-            <div className="dash-grid">
-              {synlige.map((w) => (
-                <div
-                  key={w.nokkel}
-                  className={`dash-plass dp-${w.bredde}${drar === w.nokkel ? " drar" : ""}${redigerer ? " redigerer" : ""}`}
-                  draggable={redigerer}
-                  onDragStart={() => setDrar(w.nokkel)}
-                  onDragOver={(e) => redigerer && e.preventDefault()}
-                  onDrop={() => slipp(w.nokkel)}
-                  onDragEnd={() => setDrar(null)}
-                >
-                  {redigerer && (
-                    <div className="dash-verktoy">
-                      <button
-                        className="dash-str"
-                        title="Bytt bredde"
-                        onClick={() =>
-                          lagre((forrige) =>
-                            forrige.map((x) =>
-                              x.nokkel === w.nokkel
-                                ? {
-                                    ...x,
-                                    bredde:
-                                      BREDDER[(BREDDER.indexOf(x.bredde) + 1) % BREDDER.length]!,
-                                  }
-                                : x,
-                            ),
-                          )
-                        }
-                      >
-                        {w.bredde[0]!.toUpperCase()}
-                      </button>
-                      <button
-                        className="dash-fjern"
-                        title={`Fjern ${WIDGETS[w.nokkel]!.navn}`}
-                        onClick={() =>
-                          lagre((forrige) => skjul(forrige, w.nokkel))
-                        }
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  )}
-                  <Widgetinnhold nokkel={w.nokkel} d={data} orgNavn={aktivOrg?.name ?? ""} />
-                </div>
-              ))}
-            </div>
-
-            {redigerer && bibliotek.length > 0 && (
-              <div className="card">
-                <div className="card-header">
-                  <div className="card-title">Legg til</div>
-                </div>
-                <div className="dash-bibliotek">
-                  {bibliotek.map((d) => (
-                    <button
-                      key={d.nokkel}
-                      className="dash-tilgjengelig"
-                      onClick={() =>
-                        lagre((forrige) => leggTil(forrige, d.nokkel))
-                      }
-                    >
-                      <span className="dash-tilgjengelig-navn">＋ {d.navn}</span>
-                      <span className="dash-tilgjengelig-under">{d.beskrivelse}</span>
-                    </button>
-                  ))}
-                </div>
+            {synlige.length === 0 ? (
+              <Tom tekst="Alle kort er skjult. Åpne Tilpass for å legge dem til igjen." />
+            ) : (
+              <div className="dash-grid">
+                {synlige.map((w) => (
+                  <div
+                    key={w.nokkel}
+                    className={`dash-plass dp-${w.bredde}${markert === w.nokkel ? " dt-markert" : ""}`}
+                  >
+                    <Widgetinnhold nokkel={w.nokkel} d={data} orgNavn={aktivOrg?.name ?? ""} />
+                  </div>
+                ))}
               </div>
             )}
           </>
         )}
       </div>
+
+      {tilpasser && oppsett && (
+        <Tilpass
+          oppsett={oppsett}
+          vises={vises}
+          mobil={mobil}
+          endre={lagre}
+          tilbakestill={tilbakestill}
+          lukk={lukk}
+          melding={visMelding}
+        />
+      )}
+
+      {melding && (
+        <div className="dt-melding" role="status">
+          {melding}
+        </div>
+      )}
     </Layout>
   );
+}
+
+/**
+ * Tilpasning på mobil er et ark med av/på, på PC et panel med bredde. Grensen må være JS og
+ * ikke bare CSS fordi radene har ulikt innhold. Startverdien er `false` og leses i en effekt,
+ * ellers blir det hydreringsfeil (samme mønster som `Layout`).
+ */
+function useMobil(): boolean {
+  const [mobil, setMobil] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 760px)");
+    const oppdater = () => setMobil(mq.matches);
+    oppdater();
+    mq.addEventListener("change", oppdater);
+    return () => mq.removeEventListener("change", oppdater);
+  }, []);
+  return mobil;
 }
 
 /** Kobler en widgetnøkkel til komponenten som tegner den. */
