@@ -22,11 +22,12 @@ import Layout from "@/components/Layout";
 import { useOkt } from "@/components/OktProvider";
 import { modulErAktivert } from "@/lib/moduler";
 import {
-  STANDARDOPPSETT,
-  STORRELSER,
-  WIDGETDEFS,
+  BREDDER,
   WIDGETS,
-  type Widgetvalg,
+  leggTil,
+  skjul,
+  standardoppsett,
+  type Kortvalg,
 } from "@/lib/dashbordwidgets";
 import { Feil, Tom, dato, useOrgData } from "@/components/felles";
 import { dashbord, type Dashbord } from "@/lib/klient";
@@ -60,7 +61,7 @@ export default function Dashbord() {
   const { data, feil, laster } = useOrgData((o) => dashbord.hent(o));
   const orgId = aktivOrg?.id;
 
-  const [oppsett, setOppsett] = useState<Widgetvalg[] | null>(null);
+  const [oppsett, setOppsett] = useState<Kortvalg[] | null>(null);
   const [redigerer, setRedigerer] = useState(false);
   const [drar, setDrar] = useState<string | null>(null);
   const [lagringsfeil, setLagringsfeil] = useState<string | null>(null);
@@ -72,17 +73,14 @@ export default function Dashbord() {
    * begge over den samme gamle lista, så den siste overskriver den første. Samme felle som
    * i v1, og løsningen der var også en ref.
    */
-  const oppsettRef = useRef<Widgetvalg[] | null>(null);
+  const oppsettRef = useRef<Kortvalg[] | null>(null);
 
   const erPa = useCallback(
     (modul?: string) => !modul || modulErAktivert(aktivOrg?.enabledModules ?? null, modul as never),
     [aktivOrg],
   );
 
-  const standard = useMemo(
-    () => STANDARDOPPSETT.filter((w) => erPa(WIDGETS[w.nokkel]?.modul)),
-    [erPa],
-  );
+  const standard = useMemo(() => standardoppsett(), []);
 
   useEffect(() => {
     if (!orgId) return;
@@ -107,7 +105,7 @@ export default function Dashbord() {
 
   /** Lagrer optimistisk: flyttingen skal føles umiddelbar, ikke vente på nettverket. */
   const lagre = useCallback(
-    (endre: (forrige: Widgetvalg[]) => Widgetvalg[]) => {
+    (endre: (forrige: Kortvalg[]) => Kortvalg[]) => {
       const neste = endre(oppsettRef.current ?? standard);
       oppsettRef.current = neste;
       setOppsett(neste);
@@ -152,12 +150,11 @@ export default function Dashbord() {
     setDrar(null);
   }
 
-  const bibliotek = WIDGETDEFS.filter(
-    (d) => erPa(d.modul) && !(oppsett ?? []).some((w) => w.nokkel === d.nokkel),
-  );
-
   // Widgets for moduler som er slått av siden oppsettet ble lagret, skal ikke tegnes.
-  const synlige = (oppsett ?? []).filter((w) => WIDGETS[w.nokkel] && erPa(WIDGETS[w.nokkel]!.modul));
+  const synlige = (oppsett ?? []).filter((w) => w.synlig && erPa(WIDGETS[w.nokkel]?.modul));
+  const bibliotek = (oppsett ?? [])
+    .filter((w) => !w.synlig && erPa(WIDGETS[w.nokkel]?.modul))
+    .map((w) => WIDGETS[w.nokkel]!);
 
   return (
     <Layout
@@ -203,7 +200,7 @@ export default function Dashbord() {
               {synlige.map((w) => (
                 <div
                   key={w.nokkel}
-                  className={`dash-plass dp-${w.storrelse}${drar === w.nokkel ? " drar" : ""}${redigerer ? " redigerer" : ""}`}
+                  className={`dash-plass dp-${w.bredde}${drar === w.nokkel ? " drar" : ""}${redigerer ? " redigerer" : ""}`}
                   draggable={redigerer}
                   onDragStart={() => setDrar(w.nokkel)}
                   onDragOver={(e) => redigerer && e.preventDefault()}
@@ -221,23 +218,21 @@ export default function Dashbord() {
                               x.nokkel === w.nokkel
                                 ? {
                                     ...x,
-                                    storrelse:
-                                      STORRELSER[
-                                        (STORRELSER.indexOf(x.storrelse) + 1) % STORRELSER.length
-                                      ]!,
+                                    bredde:
+                                      BREDDER[(BREDDER.indexOf(x.bredde) + 1) % BREDDER.length]!,
                                   }
                                 : x,
                             ),
                           )
                         }
                       >
-                        {w.storrelse.toUpperCase()}
+                        {w.bredde[0]!.toUpperCase()}
                       </button>
                       <button
                         className="dash-fjern"
                         title={`Fjern ${WIDGETS[w.nokkel]!.navn}`}
                         onClick={() =>
-                          lagre((forrige) => forrige.filter((x) => x.nokkel !== w.nokkel))
+                          lagre((forrige) => skjul(forrige, w.nokkel))
                         }
                       >
                         ✕
@@ -260,7 +255,7 @@ export default function Dashbord() {
                       key={d.nokkel}
                       className="dash-tilgjengelig"
                       onClick={() =>
-                        lagre((forrige) => [...forrige, { nokkel: d.nokkel, storrelse: d.storrelse }])
+                        lagre((forrige) => leggTil(forrige, d.nokkel))
                       }
                     >
                       <span className="dash-tilgjengelig-navn">＋ {d.navn}</span>

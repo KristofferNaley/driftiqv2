@@ -10,12 +10,21 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db/client";
 import { userOrgMemberships } from "../db/schema/users";
-import { STORRELSER, WIDGETS, lesOppsett, type Widgetvalg } from "./dashbordwidgets";
+import { BREDDER, lesOppsett, rensOppsett, type Kortvalg } from "./dashbordwidgets";
 
 export const oppsettInn = z.object({
-  /** `null` = tilbakestill til standard. Tom liste betyr det samme, se `lesOppsett`. */
+  /** `null` = tilbakestill til standard. Tom liste betyr det samme, se `rensOppsett`. */
   widgets: z
-    .array(z.object({ nokkel: z.string(), storrelse: z.enum(STORRELSER) }))
+    .array(
+      z.object({
+        nokkel: z.string(),
+        bredde: z.enum(BREDDER).optional(),
+        // Formatet fra før BL-184. En fane som sto åpen over en utrulling, sender fortsatt
+        // dette, og skal få lagret i stedet for en 400.
+        storrelse: z.enum(["s", "m", "l"]).optional(),
+        synlig: z.boolean().optional(),
+      }),
+    )
     .nullable(),
 });
 
@@ -23,7 +32,7 @@ export async function hentOppsett(
   db: Db,
   orgId: string,
   brukerId: string,
-): Promise<Widgetvalg[] | null> {
+): Promise<Kortvalg[] | null> {
   const rader = await db
     .select({ oppsett: userOrgMemberships.dashboardLayout })
     .from(userOrgMemberships)
@@ -36,14 +45,15 @@ export async function settOppsett(
   db: Db,
   orgId: string,
   brukerId: string,
-  widgets: Widgetvalg[] | null,
-): Promise<Widgetvalg[] | null> {
-  // Siler mot hvitelista FØR lagring. Uten det kunne en klient med gammel kode lagre en
-  // nøkkel som ikke finnes, og widgeten ville forsvunnet stille ved neste innlasting.
-  const rene = (widgets ?? []).filter((w) => WIDGETS[w.nokkel]);
+  widgets: z.infer<typeof oppsettInn>["widgets"],
+): Promise<Kortvalg[] | null> {
+  // Renses mot hvitelista FØR lagring, med samme funksjon som leser. Uten det kunne en klient
+  // med gammel kode lagre en nøkkel som ikke finnes, og widgeten ville forsvunnet stille ved
+  // neste innlasting. Lagres alltid i dagens format, med alle kort (også de skjulte).
+  const rene = rensOppsett(widgets ?? []);
   await db
     .update(userOrgMemberships)
-    .set({ dashboardLayout: rene.length > 0 ? JSON.stringify(rene) : null })
+    .set({ dashboardLayout: rene ? JSON.stringify(rene) : null })
     .where(and(eq(userOrgMemberships.orgId, orgId), eq(userOrgMemberships.userId, brukerId)));
-  return rene.length > 0 ? rene : null;
+  return rene;
 }
