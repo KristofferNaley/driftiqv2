@@ -32,6 +32,8 @@ export type Loggpost = {
   aktor: string | null;
   /** Lenke inn i modulen. `null` for manuelle notater — de ER her. */
   sti: string | null;
+  /** Bare manuelle notater: «Sensitiv sak» (BL-185) og radens id for å endre den. */
+  notat?: { id: string; sensitiv: boolean };
 };
 
 export type Driftslogg = {

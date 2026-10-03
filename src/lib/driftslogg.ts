@@ -218,6 +218,7 @@ export async function hentDriftsloggSamlet(db: Db, orgId: string): Promise<Drift
       navn: logEntries.createdBy,
       naaNavn: forfatter.name,
       vendorNavn: vendors.name,
+      sensitiv: logEntries.sensitive,
     })
     .from(logEntries)
     .leftJoin(forfatter, eq(forfatter.id, logEntries.createdByUserId))
@@ -311,6 +312,7 @@ export async function hentDriftsloggSamlet(db: Db, orgId: string): Promise<Drift
         vendorName: r.vendorNavn,
         aktor: `Ført av ${r.naaNavn ?? r.navn}`,
         sti: null,
+        notat: { id: r.id, sensitiv: r.sensitiv },
       };
     }),
   ].sort((a, b) => (a.tidspunkt < b.tidspunkt ? 1 : a.tidspunkt > b.tidspunkt ? -1 : 0));

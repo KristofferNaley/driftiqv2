@@ -15,6 +15,9 @@ import { erPlattformadminRolle } from "@/lib/nivaer";
 import { lesKropp, plattformRute } from "@/lib/api";
 import { z } from "zod";
 import { users } from "@/db/schema/users";
+import { accessLevels } from "@/db/schema/tilgang";
+import { rettigheterI, supportTilgang } from "@/lib/rettigheter";
+import { lesTilgang } from "@/lib/tilgang";
 
 export const GET = plattformRute({
   nivaa: "alle",
@@ -23,12 +26,14 @@ export const GET = plattformRute({
       d
         .select({
           org: organizations,
-          nivaa: userOrgMemberships.role,
+          medlemskap: userOrgMemberships,
           /** Vervet — «Styreleder», «Vaktmester». Ren beskrivelse, styrer ingenting. */
           tittel: userOrgMemberships.title,
+          tilgangsniva: accessLevels.name,
         })
         .from(userOrgMemberships)
         .innerJoin(organizations, eq(organizations.id, userOrgMemberships.orgId))
+        .leftJoin(accessLevels, eq(accessLevels.id, userOrgMemberships.accessLevelId))
         .where(eq(userOrgMemberships.userId, bruker.id)),
     );
     void db;
@@ -78,15 +83,31 @@ export const GET = plattformRute({
        * Profilen trenger den for å vite om den skal tilby oppsett eller avslåing.
        */
       twoFactorEnabled: bruker.twoFactorEnabled,
-      organisasjoner: rader
-        .filter((r) => r.org.active)
-        .map((r) => ({
-          id: r.org.id,
-          name: r.org.name,
-          nivaa: r.nivaa,
-          tittel: r.tittel,
-          enabledModules: r.org.enabledModules,
-        })),
+      organisasjoner: await Promise.all(
+        rader
+          .filter((r) => r.org.active)
+          .map(async (r) => {
+            /**
+             * Effektiv tilgang (BL-185), FERSK per kall som resten av svaret. Plattformadmin
+             * får tilgang bare i org-er med aktiv support-sesjon — medlemskapet gir dem
+             * ingenting, samme regel som gaten. `null` = ingen tilgang (utløpt sluttdato).
+             */
+            const tilgang = erPlattformadminRolle(bruker.role)
+              ? supportOrger.includes(r.org.id)
+                ? supportTilgang()
+                : null
+              : await withoutRls("innlogging", (d) => lesTilgang(d, r.medlemskap));
+            return {
+              id: r.org.id,
+              name: r.org.name,
+              tittel: r.tittel,
+              tilgangsniva: r.tilgangsniva ?? null,
+              tilgang,
+              rettigheter: tilgang ? rettigheterI(tilgang) : [],
+              enabledModules: r.org.enabledModules,
+            };
+          }),
+      ),
     };
   },
 });

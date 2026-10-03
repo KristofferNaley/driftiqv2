@@ -160,8 +160,16 @@ export const GRUPPER = [
  * `lagret === undefined` betyr «vet ikke ennå» — økten er ikke hentet. Da returneres INGEN
  * punkter, i stedet for standardsettet. Ellers tegnes feil meny i et halvsekund og bytter
  * når svaret kommer; det var nettopp blaffingen v1 hadde.
+ *
+ * `synlig` (BL-185) tar bort punkter brukeren ikke har tilgang til — Ingen i en modul skjuler
+ * den. Et predikat og ikke tilgangsobjektet, så denne fila slipper å kjenne rettighetene.
+ * Dashbordet er alltid med.
  */
-export function menyFor(lagret: string | null | undefined, kjent = true) {
+export function menyFor(
+  lagret: string | null | undefined,
+  kjent = true,
+  synlig: (nokkel: string) => boolean = () => true,
+) {
   if (!kjent) return [];
   // Rekkefølgen INNE i gruppen følger `MENY`, ikke `ALLE_MODULER`. De to listene har ulik
   // orden — registeret er sortert etter når modulene kom til, menyen etter hvordan styret
@@ -171,9 +179,17 @@ export function menyFor(lagret: string | null | undefined, kjent = true) {
     gruppe,
     punkter: [
       ...iRekkefolge
-        .filter((n) => MENY[n]?.gruppe === gruppe && modulErAktivert(lagret, n))
+        .filter(
+          (n) =>
+            MENY[n]?.gruppe === gruppe &&
+            modulErAktivert(lagret, n) &&
+            (n === "dashboard" || synlig(n)),
+        )
         .map((n) => ({ nokkel: n as string, ...MENY[n]! })),
-      ...FASTE_PUNKTER.filter((p) => p.gruppe === gruppe).map((p) => ({ nokkel: p.sti, ...p })),
+      ...FASTE_PUNKTER.filter((p) => p.gruppe === gruppe && synlig(p.sti)).map((p) => ({
+        nokkel: p.sti,
+        ...p,
+      })),
     ],
   })).filter((g) => g.punkter.length > 0);
 }
@@ -199,4 +215,17 @@ export function modulErAktivert(lagret: string | null | undefined, nokkel: Modul
 
   if (aktiverte.includes(nokkel)) return true;
   return (GAMLE_ALIASER[nokkel] ?? []).some((alias) => aktiverte.includes(alias));
+}
+
+/**
+ * Menypunktet en sti hører til (`/avvik/12` → `avvik`, `/innstillinger` → `/innstillinger`),
+ * eller null. Layout bruker den til å vise «Ingen tilgang» ved direkte URL til en modul
+ * brukeren ikke har (BL-185), i stedet for en side som står tom.
+ */
+export function menynokkelForSti(sti: string): string | null {
+  for (const [nokkel, p] of Object.entries(MENY)) {
+    if (p && (sti === p.sti || sti.startsWith(`${p.sti}/`))) return nokkel;
+  }
+  const fast = FASTE_PUNKTER.find((p) => sti === p.sti || sti.startsWith(`${p.sti}/`));
+  return fast?.sti ?? null;
 }

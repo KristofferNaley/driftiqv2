@@ -1,5 +1,6 @@
 "use client";
 
+import { SkjulteSensitive } from "@/components/Sensitiv";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Layout from "@/components/Layout";
@@ -80,6 +81,7 @@ export default function Dokumentarkiv() {
     >
       <div className="page-content">
         <Feil melding={feil} />
+        <SkjulteSensitive orgId={orgId} modul="dokumentarkiv" oppfrisk={data} />
 
         {laster && !data ? (
           <Tom tekst="Henter …" />

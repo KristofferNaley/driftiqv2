@@ -1,5 +1,6 @@
 "use client";
 
+import { SkjulteSensitive } from "@/components/Sensitiv";
 import { use, useMemo, useState } from "react";
 import { Paperclip } from "lucide-react";
 import Layout from "@/components/Layout";
@@ -23,7 +24,7 @@ export default function Kontrakter({ searchParams }: { searchParams: Promise<{ a
   // `?apen=<id>` åpner detaljmodalen direkte — det gamle /kontrakter/<id> omdirigerer hit,
   // så lenker fra dashbordet, e-poster og bokmerker fortsatt lander på riktig avtale.
   const { apen: apenStart } = use(searchParams);
-  const { aktivOrg } = useOkt();
+  const { kan } = useOkt();
   const [fane, setFane] = useState<"aktive" | "arkiverte">("aktive");
   const { data, feil, laster, last, orgId } = useOrgData(
     (o) => kontrakter.liste(o, fane === "arkiverte"),
@@ -38,7 +39,7 @@ export default function Kontrakter({ searchParams }: { searchParams: Promise<{ a
   const [sok, setSok] = useState("");
 
   const liste = useMemo(() => data ?? [], [data]);
-  const kanRedigere = aktivOrg?.nivaa === "orgadmin" || aktivOrg?.nivaa === "redigering";
+  const kanRedigere = kan("kontrakter.endre");
 
   // Valgene som faktisk BRUKES, ikke alt som kunne vært valgt — et filter med valg som ikke
   // treffer noe er verre enn ingen filter. Samme grep som leverandørfilteret på Oppgaver.
@@ -121,6 +122,7 @@ export default function Kontrakter({ searchParams }: { searchParams: Promise<{ a
     >
       <div className="page-content">
         <Feil melding={feil} />
+        <SkjulteSensitive orgId={orgId} modul="kontrakter" oppfrisk={data} />
 
         {fane === "aktive" && (
           <div className="auto-grid">

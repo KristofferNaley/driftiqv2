@@ -10,6 +10,7 @@ import { STATUS_VISNING, lesKategorier } from "@/lib/avvikkategorier";
 import EnhetVelger, { type VelgbarEnhet } from "@/components/EnhetVelger";
 import Dokumentviser, { kanForhandsvises } from "@/components/Dokumentviser";
 import { useOkt } from "@/components/OktProvider";
+import { SensitivBryter } from "@/components/Sensitiv";
 
 const ALVORLIGHET = [
   { verdi: "", etikett: "Ikke vurdert" },
@@ -37,6 +38,7 @@ const STEG = [
 export default function Avviksdetalj({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { data, feil, setFeil, laster, last, orgId } = useOrgData((o) => avvik.hent(o, id), [id]);
+  const { kan } = useOkt();
   const [lukker, setLukker] = useState(false);
   const [redigerer, setRedigerer] = useState(false);
 
@@ -60,7 +62,8 @@ export default function Avviksdetalj({ params }: { params: Promise<{ id: string 
         lukket ? (
           <span className="badge ok">Løst og lukket</span>
         ) : (
-          <>
+          // Å vurdere, tildele og lukke krever Redigere (BL-185); Lese kan bare melde.
+          kan("avvik.behandle") && <>
             <button className="btn btn-ghost" onClick={() => setRedigerer(true)}>
               Rediger
             </button>
@@ -71,13 +74,22 @@ export default function Avviksdetalj({ params }: { params: Promise<{ id: string 
         )
       }
       aside={
-        <Detaljer
-          avvik={data}
-          orgId={orgId!}
-          lukket={lukket}
-          onEndret={last}
-          onFeil={setFeil}
-        />
+        <>
+          <Detaljer
+            avvik={data}
+            orgId={orgId!}
+            lukket={lukket}
+            onEndret={last}
+            onFeil={setFeil}
+          />
+          <SensitivBryter
+            orgId={orgId!}
+            sti={`deviations/${data.id}`}
+            modul="avvik"
+            verdi={data.sensitive ?? false}
+            onEndret={() => void last()}
+          />
+        </>
       }
     >
       <div className="page-content">
@@ -162,7 +174,7 @@ export default function Avviksdetalj({ params }: { params: Promise<{ id: string 
           {/* Skrivefeltet står DER samtalen er, ikke bak en knapp i toppen. Å registrere hva
               som er gjort er den vanligste handlingen på siden — den skal ikke koste en
               modal, og man skal se de forrige innleggene mens man skriver. */}
-          {!lukket && (
+          {!lukket && kan("avvik.journal") && (
             <SkrivBehandling orgId={orgId!} devId={id} onLagret={last} onFeil={setFeil} />
           )}
         </Kort>

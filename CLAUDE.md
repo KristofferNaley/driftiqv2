@@ -402,6 +402,9 @@ komponenter — endres logikken, må begge med.
   — `/leverandorer/[id]` og `/kontrakter/[id]` er rene redirects dit.
 - Sider bruker `<Layout tittel …>` med `<div className="page-content">` som ytterste
   element — det er den som har scroll, maks-bredde (`--content-max`) og gap.
+- **Knapper skjules med `kan("<rettighet>")` fra `useOkt()`**, menypunkter med `synlig()` —
+  aldri sammenligning mot et nivånavn (BL-185; `nivaa` finnes ikke lenger i `/api/meg`).
+  Serveren sjekker uansett; dette er bare at brukeren slipper en 403.
 - **Kun valget av org ligger i `localStorage`** (`aktivOrgId`). Nivå, moduler og tilgang
   kommer alltid ferske fra `/api/meg` via `useOkt()` — v1s snapshot-bug (lesevisning uten
   forklaring) er bevisst umuliggjort. Ikke cache orgobjektet i egen state.

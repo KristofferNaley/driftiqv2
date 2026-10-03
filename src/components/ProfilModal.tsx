@@ -18,7 +18,7 @@ import { authKlient, signOut } from "@/lib/auth-klient";
 import { brukere, meg, type MegSvar } from "@/lib/klient";
 // Ren fil uten server-importer — se kommentaren der. `lib/aktivitet.ts` ville dratt pg hit.
 import { AKTIVITETSSLAG, SLAG, type MinAktivitet } from "@/lib/aktivitetsslag";
-import { NIVA_ETIKETT, erPlattformadminRolle } from "@/lib/nivaer";
+import { erPlattformadminRolle } from "@/lib/nivaer";
 import { VARSLER, VARSEL_STANDARD } from "@/lib/varselvalg";
 import { Feil, dato } from "./felles";
 import { useOkt } from "./OktProvider";
@@ -732,9 +732,8 @@ function MineLag({ profil, aktivOrgId }: { profil: MegSvar | null; aktivOrgId: s
           <div style={{ minWidth: 0, flex: 1 }}>
             <div className="lag-navn">{o.name}</div>
             <div className="lag-meta">
-              {/* Etiketten, ikke råverdien — «orgadmin» er et kodenavn. */}
               {o.tittel?.trim() ? `${o.tittel} · ` : ""}
-              {NIVA_ETIKETT[o.nivaa] ?? o.nivaa}
+              {o.tilgangsniva ?? "Ingen tilgang"}
             </div>
           </div>
           {o.id === aktivOrgId && <span className="badge info">Du er her nå</span>}

@@ -11,6 +11,7 @@
  */
 
 import type { MinAktivitet } from "./aktivitetsslag";
+import type { EffektivTilgang, Modultilgang, Rettighet, Tilgangsmodul } from "./rettigheter";
 import type { Driftslogg } from "./driftsloggslag";
 import type { Kortvalg } from "./dashbordwidgets";
 import type { Kategori, Oppslagstype, Retning, Skjerminnhold, Status, Tilpasning, Visningsmate } from "./oppslagstavleregler";
@@ -247,6 +248,8 @@ export type Avvik = {
   id: string; number: number | null; title: string; description: string | null;
   status: string; severity: string | null; assignedTo: string | null; dueDate: string | null;
   reportedBy: string; reportedAt: string; category: string | null; unitNavn: string | null;
+  /** «Sensitiv sak» (BL-185). Ser du raden, har du tilgang til den. */
+  sensitive?: boolean;
 };
 
 export type AvvikDetalj = Avvik & {
@@ -311,6 +314,8 @@ export const avvik = {
 };
 
 export type Kontrakt = {
+  /** «Sensitiv sak» (BL-185). */
+  sensitive?: boolean;
   id: string; title: string; category: string | null; annualSum: number | null; account: number | null;
   startDate: string | null; endDate: string | null; vendorId: string; vendorName: string | null;
   fileName: string | null; fileOriginalName: string | null; aiReadable: boolean;
@@ -379,6 +384,8 @@ export const leverandorer = {
 };
 
 export type Dokument = {
+  /** «Sensitiv sak» (BL-185). */
+  sensitive?: boolean;
   id: string; title: string; folder: string; documentDate: string | null;
   originalName: string; fileSize: number | null; aiReadable: boolean;
   // API-et returnerer hele raden; disse manglet i typen og gjorde at kallsteder som
@@ -527,6 +534,8 @@ export type IkStatus = {
   vernerundeGjennomfort: boolean; evaluert: boolean;
 };
 export type Fare = {
+  /** «Sensitiv sak» (BL-185). */
+  sensitive?: boolean;
   id: string; title: string; category: string | null; description: string | null;
   /** null = ikke vurdert — seedede farer starter slik til noen tar stilling. */
   probability: number | null; consequence: number | null;
@@ -589,6 +598,8 @@ export type Rundepunkt = {
 };
 
 export type Runde = {
+  /** «Sensitiv sak» (BL-185). */
+  sensitive?: boolean;
   id: string; title: string; status: string; roundDate: string | null; dueDate: string | null;
   notes: string | null;
   punkter: Rundepunkt[];
@@ -803,6 +814,8 @@ export type KjoringDetalj = Kjoring & {
 };
 
 export type Faktura = {
+  /** «Sensitiv sak» (BL-185). */
+  sensitive?: boolean;
   id: string; vendorId: string | null; supplierName: string | null; contractId: string | null;
   budgetLineId: string | null; invoiceNumber: string | null; invoiceDate: string;
   dueDate: string | null; amount: number; kid: string | null; description: string | null;
@@ -1048,10 +1061,56 @@ export const webhooks = {
   test: (o: string, id: string) => api.send<{ ok: boolean; feil: string | null }>(org(o, `/webhooks/${id}/test`), {}),
 };
 
+/** Nivå per modul — moduler som mangler, er «ingen». */
+export type Moduloppsett = Partial<Record<Tilgangsmodul, Modultilgang>>;
+
 export type OrgBruker = {
   id: string; name: string; email: string; active: boolean; lastLoginAt: string | null;
-  platformRole: string; nivaa: string; title: string | null; harSattPassord: boolean;
+  platformRole: string; title: string | null; harSattPassord: boolean;
   tofaktor: boolean;
+  /** Tilgangsnivået (BL-185) og unntakene fra det. */
+  tilgangsnivaId: string;
+  tilgangsnivaNavn: string | null;
+  gyldigTil: string | null;
+  unntak: Moduloppsett;
+  erAgent: boolean;
+};
+
+/** Innsending for ny bruker eller endret tilgang. `unntak` er HELE settet etterpå. */
+export type TilgangInn = {
+  tilgangsnivaId?: string;
+  gyldigTil?: string | null;
+  unntak?: Moduloppsett;
+};
+
+export type Tilgangsniva = {
+  id: string;
+  navn: string;
+  beskrivelse: string | null;
+  standard: boolean;
+  kontoadmin: boolean;
+  antallBrukere: number;
+  moduler: Moduloppsett;
+};
+
+export const tilgangsnivaer = {
+  hent: (o: string) => api.hent<Tilgangsniva[]>(org(o, "/tilgangsnivaer")),
+  opprett: (o: string, d: { navn: string; beskrivelse?: string | null; moduler: Moduloppsett }) =>
+    api.send<{ id: string }>(org(o, "/tilgangsnivaer"), d),
+  endre: (o: string, id: string, d: { navn?: string; beskrivelse?: string | null; moduler?: Moduloppsett }) =>
+    api.endre(org(o, `/tilgangsnivaer/${id}`), d),
+  slett: (o: string, id: string) => api.slett(org(o, `/tilgangsnivaer/${id}`)),
+};
+
+/**
+ * «Sensitiv sak» (BL-185). `sti` er sakens egen sti under org-en, f.eks. `deviations/<id>`.
+ * Antallet skjulte er bare et tall — titlene forlater aldri databasen.
+ */
+export const sensitiv = {
+  sett: (o: string, sti: string, verdi: boolean) =>
+    api.endre<{ id: string; sensitiv: boolean }>(org(o, `/${sti}/sensitiv`), { sensitiv: verdi }),
+  skjulte: (o: string, modul: Tilgangsmodul) =>
+    api.hent<{ skjulte: number }>(org(o, `/sensitive/${modul}`)),
 };
 
 export const brukere = {
@@ -1102,9 +1161,15 @@ export type MegSvar = {
   /** Bekreftet tofaktor. Settes av Better Auth først når første kode er godkjent. */
   twoFactorEnabled: boolean;
   organisasjoner: Array<{
-    id: string; name: string; nivaa: string;
+    id: string; name: string;
     /** Vervet i DENNE org-en — «Styreleder». Null når det ikke er fylt ut. */
     tittel: string | null;
+    /** Navnet på tilgangsnivået (BL-185), f.eks. «Styremedlem». */
+    tilgangsniva: string | null;
+    /** Effektiv tilgang per modul. `null` = ingen (utløpt, eller plattformadmin uten support). */
+    tilgang: EffektivTilgang | null;
+    /** Rettighetene tilgangen gir — det `kan()` i useOkt slår opp i. */
+    rettigheter: Rettighet[];
     enabledModules: string | null;
   }>;
 };

@@ -45,7 +45,7 @@ const STATUSMERKE: Record<Status, { etikett: string; klasse: string }> = {
 
 export default function Oppgaver() {
   const router = useRouter();
-  const { aktivOrg } = useOkt();
+  const { kan } = useOkt();
   /**
    * Deaktiverte oppgaver er ute som standard — de skal ikke gjennomføres mer. De hentes bare
    * når man ber om dem, så en oppgave som ble avsluttet ved et uhell kan finnes igjen.
@@ -60,7 +60,7 @@ export default function Oppgaver() {
   const [leverandor, setLeverandor] = useState("");
 
   const liste = useMemo(() => data ?? [], [data]);
-  const kanRedigere = aktivOrg?.nivaa === "orgadmin" || aktivOrg?.nivaa === "redigering";
+  const kanRedigere = kan("oppgaver.endre");
 
   // Leverandørene som faktisk BRUKES, ikke hele registeret: et filter med valg som ikke
   // treffer noe er verre enn ingen filter.

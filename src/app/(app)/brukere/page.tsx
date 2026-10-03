@@ -7,12 +7,21 @@ import { Feil, Tom, dagerSiden, initialer, siden, useOrgData } from "@/component
 import { Bryter, Fanemodal, type Fanevalg, Knapperad, Modal, Tekstfelt, useSending } from "@/components/skjema";
 import { Bell, KeyRound, Settings, User } from "lucide-react";
 import { VARSLER, VARSEL_STANDARD } from "@/lib/varselvalg";
-import { brreg, brukere, type OrgBruker, type StyreSvar } from "@/lib/klient";
+import {
+  brreg,
+  brukere,
+  tilgangsnivaer as nivaApi,
+  type Moduloppsett,
+  type OrgBruker,
+  type StyreSvar,
+  type Tilgangsniva,
+} from "@/lib/klient";
 import { formatOrgNr } from "@/lib/orgnr";
-// FRA lib/nivaer.ts, ikke lib/brukere.ts: sistnevnte importerer databaseklienten, og en
-// klientkomponent som rører den drar hele pg-driveren inn i nettleserbundlet. Bygget feiler
-// da med «Can't resolve 'dns'» — og verken tsc eller lint sier fra på forhånd.
-import { TILGANGSNIVAER, type Nivaa } from "@/lib/nivaer";
+// FRA de importfrie filene, ikke lib/brukere.ts: sistnevnte importerer databaseklienten, og
+// en klientkomponent som rører den drar hele pg-driveren inn i nettleserbundlet. Bygget
+// feiler da med «Can't resolve 'dns'» — og verken tsc eller lint sier fra på forhånd.
+import { TITTEL_FORSLAG, standardId } from "@/lib/rettigheter";
+import { MenyForhandsvisning, Modultabell, Oppsummering, effektiv } from "@/components/Tilgangsoppsett";
 
 /** Titler som dekker de aller fleste. Fritekst er fortsatt lov — feltet er beskrivende. */
 const VANLIGE_TITLER = ["Styreleder", "Styremedlem", "Varamedlem", "Forretningsfører", "Vaktmester"];
@@ -24,22 +33,24 @@ const VANLIGE_TITLER = ["Styreleder", "Styremedlem", "Varamedlem", "Forretningsf
  * ha visningstilgang i et annet lag. «Fjern tilgang» tar bort tilgangen til DENNE org-en —
  * kontoen består, og personen kan fortsatt logge inn og se sine andre lag.
  *
- * ## To ulike krav på denne siden
+ * ## Tilgangsnivå og unntak (BL-185)
  *
- * Å OPPRETTE brukere krever bare `redigering`: HMS-ansvaret ligger ofte hos et styremedlem
- * som må lage kontoer selv. Å ENDRE en eksisterende bruker krever `orgadmin` — derfor er
- * raden bare klikkbar på `erAdmin`, mens knappene i toppen står på `kanOpprette`.
+ * Hver bruker har ett tilgangsnivå (Styremedlem, Vaktmester, lagets egne) og eventuelt
+ * unntak for enkeltmoduler. Å invitere og endre krever `brukere.endre`, altså Kontoadmin;
+ * alle andre ser lista, men kan ikke åpne raden.
  */
 export default function Brukere() {
-  const { aktivOrg, bruker: innlogget } = useOkt();
+  const { bruker: innlogget, kan } = useOkt();
   const { data, feil, setFeil, laster, last, orgId } = useOrgData((o) => brukere.liste(o));
+  const erAdmin = kan("brukere.endre");
+  // Tilgangsnivåene trengs bare av den som kan dele dem ut (ruta krever Kontoadmin).
+  const { data: nivaer } = useOrgData((o) => (erAdmin ? nivaApi.hent(o) : Promise.resolve([])), [erAdmin]);
   // Ett startsteg, ikke to knapper: `null` = lukket, ellers hvilket steg modalen åpner på.
   const [legger, setLegger] = useState<Steg | null>(null);
   const [redigerer, setRedigerer] = useState<OrgBruker | null>(null);
 
   const liste = data ?? [];
-  const erAdmin = aktivOrg?.nivaa === "orgadmin";
-  const kanOpprette = erAdmin || aktivOrg?.nivaa === "redigering";
+  const kanOpprette = erAdmin;
 
   return (
     <Layout
@@ -96,11 +107,12 @@ export default function Brukere() {
 
         {liste.length > 0 && (
           <div className="brukere-legend-foot">
-            <b>Kontoadmin</b> er organisasjonens egen administrator og styrer i tillegg brukere,
-            innstillinger og fakturering.
+            Tilgang er et tilgangsnivå pluss eventuelle unntak per modul. <b>Kontoadmin</b> er
+            det eneste nivået med tilgang til Brukere, Innstillinger og Fakturering. Tittel er
+            bare en beskrivelse og styrer ingenting.
             {erAdmin
-              ? " Nivået endres på personen med ⋯-knappen."
-              : " Du har ikke det nivået her, så du kan se tilgangen, men ikke endre den."}
+              ? " Klikk på en bruker for å endre tilgangen."
+              : " Du kan se tilgangen, men bare en kontoadmin kan endre den."}
           </div>
         )}
       </div>
@@ -109,7 +121,7 @@ export default function Brukere() {
         <LeggTilBruker
           startsteg={legger}
           orgId={orgId!}
-          erAdmin={erAdmin}
+          nivaer={nivaer ?? []}
           finnesFra={liste}
           onLukk={() => setLegger(null)}
           onLagret={last}
@@ -119,6 +131,7 @@ export default function Brukere() {
         <BrukerModal
           bruker={redigerer}
           orgId={orgId!}
+          nivaer={nivaer ?? []}
           erMeg={redigerer.id === innlogget?.id}
           onLukk={() => setRedigerer(null)}
           onLagret={last}
@@ -142,14 +155,14 @@ type Steg = "velg" | "brreg" | "manuelt";
 function LeggTilBruker({
   startsteg,
   orgId,
-  erAdmin,
+  nivaer,
   finnesFra,
   onLukk,
   onLagret,
 }: {
   startsteg: Steg;
   orgId: string;
-  erAdmin: boolean;
+  nivaer: Tilgangsniva[];
   finnesFra: OrgBruker[];
   onLukk: () => void;
   onLagret: () => Promise<void>;
@@ -160,7 +173,7 @@ function LeggTilBruker({
     return (
       <HentStyret
         orgId={orgId}
-        erAdmin={erAdmin}
+        nivaer={nivaer}
         finnesFra={finnesFra}
         onTilbake={() => setSteg("velg")}
         onLukk={onLukk}
@@ -172,7 +185,7 @@ function LeggTilBruker({
     return (
       <NyBrukerModal
         orgId={orgId}
-        erAdmin={erAdmin}
+        nivaer={nivaer}
         onTilbake={() => setSteg("velg")}
         onLukk={onLukk}
         onLagret={onLagret}
@@ -239,6 +252,7 @@ function Rad({
           <div className="list-tittel" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {b.name}
             {!b.active && " (inaktiv)"}
+            {b.erAgent && <span className="tg-merke">Agent</span>}
           </div>
           <div className="list-meta" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {b.email}
@@ -249,10 +263,13 @@ function Rad({
       <span className={`title-badge${tittelKlasse} kol-vekk`}>{b.title || "—"}</span>
 
       <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
-        <span className={`nivaa-badge ${b.nivaa}`}>
-          <span className={`nivaa-prikk ${b.nivaa}`} />
-          {TILGANGSNIVAER.find((n) => n.verdi === b.nivaa)?.etikett ?? b.nivaa}
+        <span className={`tg-chip${b.tilgangsnivaId === standardId("kontoadmin") ? " tg-chip-admin" : ""}`}>
+          {b.tilgangsnivaNavn ?? "Ukjent nivå"}
         </span>
+        {Object.keys(b.unntak).length > 0 && (
+          <span className="tg-chip tg-chip-unntak">+ {Object.keys(b.unntak).length} unntak</span>
+        )}
+        {b.gyldigTil && <span className="tg-chip tg-chip-dempet">til {datoNorsk(b.gyldigTil)}</span>}
         {/* Invitasjonen står ute til brukeren har satt passord — ellers venter styret på
             noen som aldri har kommet inn. */}
         {!b.harSattPassord && <span className="badge warn">Ikke aktivert</span>}
@@ -336,43 +353,145 @@ function TittelFelt({
   );
 }
 
-/** Nivåkortene. Kort, ikke nedtrekk: beskrivelsen må være synlig NÅR man velger — ikke etterpå. */
-function NivaaVelger({
-  nivaa,
+const datoNorsk = (iso: string) => iso.split("-").reverse().join(".");
+
+/**
+ * Tilgangsnivåkortene. Kort, ikke nedtrekk: beskrivelsen må være synlig NÅR man velger.
+ * Standardnivåene først, så lagets egne (merket «Eget»). Egne nivåer legges til under
+ * Innstillinger › Tilgangsnivåer.
+ */
+function NivaVelger({
+  nivaer,
+  valgt,
   onVelg,
-  erAdmin,
 }: {
-  nivaa: Nivaa;
-  onVelg: (n: Nivaa) => void;
-  erAdmin: boolean;
+  nivaer: Tilgangsniva[];
+  valgt: string;
+  onVelg: (id: string) => void;
 }) {
-  // Ingen kan dele ut et nivå de ikke har selv: en `redigering`-bruker som oppretter en konto
-  // skal ikke kunne gjøre den til kontoadmin og logge inn som den. Håndheves i API-et — dette
-  // er bare speilingen i UI-et.
-  const valgbare = erAdmin ? TILGANGSNIVAER : TILGANGSNIVAER.filter((n) => n.verdi !== "orgadmin");
   return (
     <div className="field">
       <span className="field-label">Tilgangsnivå</span>
-      {valgbare.map((n) => (
-        <button
-          key={n.verdi}
-          type="button"
-          className={`nivaa-kort${nivaa === n.verdi ? " valgt" : ""}`}
-          onClick={() => onVelg(n.verdi)}
-        >
-          <span className="nivaa-radio" />
-          <span style={{ minWidth: 0 }}>
-            <span className="nivaa-navn">
-              {n.etikett}
-              <span className={`nivaa-prikk ${n.verdi}`} />
+      <div className="tg-nivakort">
+        {nivaer.map((n) => (
+          <button
+            key={n.id}
+            type="button"
+            className={`tg-niva${n.standard ? "" : " tg-eget"}`}
+            aria-pressed={n.id === valgt}
+            onClick={() => onVelg(n.id)}
+          >
+            <span className="tg-niva-type">{n.standard ? "Standard" : "Eget"}</span>
+            <b>{n.navn}</b>
+            {n.beskrivelse && <small>{n.beskrivelse}</small>}
+          </button>
+        ))}
+      </div>
+      <div className="field-note">Lagets egne nivåer legges til under Innstillinger › Tilgangsnivåer.</div>
+    </div>
+  );
+}
+
+/** «Tittelen Vaktmester passer med tilgangsnivået Vaktmester.» Tittelen styrer ingenting. */
+function TittelForslag({
+  tittel,
+  nivaer,
+  valgt,
+  onBruk,
+}: {
+  tittel: string | null;
+  nivaer: Tilgangsniva[];
+  valgt: string;
+  onBruk: (id: string) => void;
+}) {
+  const nokkel = tittel ? TITTEL_FORSLAG[tittel] : undefined;
+  const forslag = nokkel ? nivaer.find((n) => n.id === standardId(nokkel)) : undefined;
+  if (!forslag || forslag.id === valgt) return null;
+  return (
+    <div className="tg-forslag">
+      <span>
+        Tittelen «{tittel}» passer med tilgangsnivået <b>{forslag.navn}</b>.
+      </span>
+      <button type="button" className="btn btn-ghost" onClick={() => onBruk(forslag.id)}>
+        Bruk det
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Tilgang-fanen: nivå, tabell per modul med unntak, sluttdato, oppsummering og menyen
+ * brukeren får. Brukes både for ny og eksisterende bruker.
+ */
+function TilgangOppsett({
+  navn,
+  nivaer,
+  nivaId,
+  onNiva,
+  unntak,
+  onUnntak,
+  gyldigTil,
+  onGyldigTil,
+}: {
+  navn: string;
+  nivaer: Tilgangsniva[];
+  nivaId: string;
+  onNiva: (id: string) => void;
+  unntak: Moduloppsett;
+  onUnntak: (u: Moduloppsett) => void;
+  gyldigTil: string;
+  onGyldigTil: (d: string) => void;
+}) {
+  const niva = nivaer.find((n) => n.id === nivaId);
+  const antallUnntak = Object.keys(unntak).length;
+  if (!niva) return <div className="field-note">Henter tilgangsnivåene …</div>;
+  const tilgang = effektiv(niva.kontoadmin, niva.moduler, unntak);
+  return (
+    <div className="tg-oppsett">
+      <div className="tg-oppsett-hoved">
+        <NivaVelger
+          nivaer={nivaer}
+          valgt={nivaId}
+          onVelg={(id) => {
+            // Bytte av nivå fjerner unntakene — de var avvik fra det GAMLE nivået.
+            onNiva(id);
+            onUnntak({});
+          }}
+        />
+        {antallUnntak > 0 && (
+          <div className="field-note">Bytter du tilgangsnivå, fjernes unntakene.</div>
+        )}
+        <div className="field">
+          <span className="field-label">
+            Tilgang per modul{" "}
+            <span className="tg-dempet">
+              {antallUnntak
+                ? `${antallUnntak} unntak fra ${niva.navn}`
+                : `Følger ${niva.navn} uten unntak`}
             </span>
-            <span className="nivaa-desc">{n.beskrivelse}</span>
           </span>
-        </button>
-      ))}
-      {!erAdmin && (
-        <div className="field-note">Kontoadmin kan bare gis av en som selv er kontoadmin.</div>
-      )}
+          <Modultabell kontoadmin={niva.kontoadmin} grunn={niva.moduler} unntak={unntak} onUnntak={onUnntak} />
+        </div>
+        <div className="tg-rad2">
+          <div className="field">
+            <label className="field-label" htmlFor="gyldig-til">
+              Tilgang gjelder til (valgfritt)
+            </label>
+            <input
+              id="gyldig-til"
+              type="date"
+              className="input"
+              value={gyldigTil}
+              onChange={(e) => onGyldigTil(e.target.value)}
+            />
+            <div className="field-note">
+              Brukeren mister tilgangen automatisk etter datoen. Nyttig for revisor og innleide.
+            </div>
+          </div>
+          <Oppsummering tilgang={tilgang} />
+        </div>
+      </div>
+      <MenyForhandsvisning navn={navn.split(" ")[0] || "brukeren"} tilgang={tilgang} />
     </div>
   );
 }
@@ -383,13 +502,13 @@ function NivaaVelger({
  */
 function NyBrukerModal({
   orgId,
-  erAdmin,
+  nivaer,
   onLukk,
   onLagret,
   onTilbake,
 }: {
   orgId: string;
-  erAdmin: boolean;
+  nivaer: Tilgangsniva[];
   onLukk: () => void;
   onLagret: () => Promise<void>;
   /** Satt når modalen er nådd via valgsteget — da skal knappen gå ETT steg tilbake. */
@@ -397,7 +516,9 @@ function NyBrukerModal({
 }) {
   const [navn, setNavn] = useState("");
   const [epost, setEpost] = useState("");
-  const [nivaa, setNivaa] = useState<Nivaa>("redigering");
+  const [nivaId, setNivaId] = useState(standardId("varamedlem"));
+  const [unntak, setUnntak] = useState<Moduloppsett>({});
+  const [gyldigTil, setGyldigTil] = useState("");
   const [tittelValg, setTittelValg] = useState("");
   const [egenTittelTekst, setEgenTittelTekst] = useState("");
 
@@ -409,12 +530,19 @@ function NyBrukerModal({
   const tittel = tittelValg === "__egen__" ? egenTittelTekst.trim() || null : tittelValg || null;
 
   return (
-    <Modal tittel="Ny bruker" onLukk={onLukk}>
+    <Modal tittel="Ny bruker" onLukk={onLukk} bredde={1080}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           void send(() =>
-            brukere.inviter(orgId, { name: navn.trim(), email: epost.trim(), role: nivaa, title: tittel }),
+            brukere.inviter(orgId, {
+              name: navn.trim(),
+              email: epost.trim(),
+              title: tittel,
+              tilgangsnivaId: nivaId,
+              unntak,
+              gyldigTil: gyldigTil || null,
+            }),
           );
         }}
         style={{ display: "flex", flexDirection: "column", gap: "15px" }}
@@ -430,7 +558,17 @@ function NyBrukerModal({
           notat="Finnes adressen fra før, får den kontoen bare tilgang hit — én person skal ha én konto, ikke to."
         />
         <TittelFelt valg={tittelValg} onValg={setTittelValg} egenTekst={egenTittelTekst} onEgenTekst={setEgenTittelTekst} />
-        <NivaaVelger nivaa={nivaa} onVelg={setNivaa} erAdmin={erAdmin} />
+        <TittelForslag tittel={tittel} nivaer={nivaer} valgt={nivaId} onBruk={setNivaId} />
+        <TilgangOppsett
+          navn={navn || "brukeren"}
+          nivaer={nivaer}
+          nivaId={nivaId}
+          onNiva={setNivaId}
+          unntak={unntak}
+          onUnntak={setUnntak}
+          gyldigTil={gyldigTil}
+          onGyldigTil={setGyldigTil}
+        />
 
         <div className="field-note">
           Brukeren får en e-post med en engangslenke der de setter sitt eget passord. Du
@@ -472,6 +610,7 @@ function NyBrukerModal({
 function BrukerModal({
   bruker: b,
   orgId,
+  nivaer,
   erMeg,
   onLukk,
   onLagret,
@@ -479,18 +618,21 @@ function BrukerModal({
 }: {
   bruker: OrgBruker;
   orgId: string;
+  nivaer: Tilgangsniva[];
   erMeg: boolean;
   onLukk: () => void;
   onLagret: () => Promise<void>;
   onFeil: (m: string) => void;
 }) {
-  const [fane, setFane] = useState<Fane>("bruker");
+  const [fane, setFane] = useState<Fane>("tilgang");
 
   const egenTittel = !!b.title && !VANLIGE_TITLER.includes(b.title);
   const [navn, setNavn] = useState(b.name);
   const [tittelValg, setTittelValg] = useState(egenTittel ? "__egen__" : (b.title ?? ""));
   const [egenTittelTekst, setEgenTittelTekst] = useState(egenTittel ? b.title! : "");
-  const [nivaa, setNivaa] = useState<Nivaa>(b.nivaa as Nivaa);
+  const [nivaId, setNivaId] = useState(b.tilgangsnivaId);
+  const [unntak, setUnntak] = useState<Moduloppsett>(b.unntak);
+  const [gyldigTil, setGyldigTil] = useState(b.gyldigTil ?? "");
 
   // Varslene ligger på medlemskapet og lagres for seg (eget endepunkt). Snapshotet av det
   // HENTEDE trengs for endret-prikken: med faner ser man ikke endringen man står bak.
@@ -522,7 +664,11 @@ function BrukerModal({
 
   const tittel = tittelValg === "__egen__" ? egenTittelTekst.trim() || null : tittelValg || null;
   const brukerEndret = navn.trim() !== b.name || tittel !== (b.title ?? null);
-  const tilgangEndret = !erMeg && nivaa !== b.nivaa;
+  const tilgangEndret =
+    !erMeg &&
+    (nivaId !== b.tilgangsnivaId ||
+      (gyldigTil || null) !== b.gyldigTil ||
+      JSON.stringify(unntak) !== JSON.stringify(b.unntak));
   const varslerEndret =
     varsler !== null &&
     varslerStart !== null &&
@@ -533,9 +679,11 @@ function BrukerModal({
     // feiler tilgangsendringen, skal varslene ikke allerede være lagret.
     await brukere.endre(orgId, b.id, {
       name: navn.trim(),
-      // Eget nivå sendes ikke med: API-et avviser endringen uansett, og fanen har låst valget.
-      role: erMeg ? undefined : nivaa,
       title: tittel,
+      // Egen tilgang sendes ikke med: API-et avviser endringen uansett, og fanen er låst.
+      ...(tilgangEndret
+        ? { tilgangsnivaId: nivaId, unntak, gyldigTil: gyldigTil || null }
+        : {}),
     });
     if (varsler && varslerEndret) await brukere.settVarsler(orgId, b.id, varsler);
   }
@@ -546,7 +694,7 @@ function BrukerModal({
       await onLagret();
       onLukk();
     } catch (e) {
-      // «Organisasjonen må ha minst én administrator» kommer hit.
+      // «Laget må ha minst én kontoadmin …» kommer hit.
       onFeil(e instanceof Error ? e.message : "Kunne ikke fjerne tilgangen");
       onLukk();
     }
@@ -566,8 +714,8 @@ function BrukerModal({
   }
 
   const faner: ReadonlyArray<Fanevalg<Fane>> = [
-    { nokkel: "bruker", etikett: "Bruker", Ikon: User, endret: brukerEndret },
     { nokkel: "tilgang", etikett: "Tilgang", Ikon: KeyRound, endret: tilgangEndret },
+    { nokkel: "bruker", etikett: "Profil", Ikon: User, endret: brukerEndret },
     { nokkel: "varsler", etikett: "Varsler", Ikon: Bell, endret: varslerEndret },
     { nokkel: "konto", etikett: "Konto", Ikon: Settings },
   ];
@@ -576,6 +724,7 @@ function BrukerModal({
     <>
       <Fanemodal
         tittel={b.name}
+        bredde={1120}
         onLukk={onLukk}
         faner={faner}
         valgt={fane}
@@ -620,6 +769,18 @@ function BrukerModal({
               notat="E-post kan ikke endres"
             />
             <TittelFelt valg={tittelValg} onValg={setTittelValg} egenTekst={egenTittelTekst} onEgenTekst={setEgenTittelTekst} />
+            {!erMeg && (
+              <TittelForslag
+                tittel={tittel}
+                nivaer={nivaer}
+                valgt={nivaId}
+                onBruk={(id) => {
+                  setNivaId(id);
+                  setUnntak({});
+                  setFane("tilgang");
+                }}
+              />
+            )}
           </form>
         )}
 
@@ -627,17 +788,25 @@ function BrukerModal({
           (erMeg ? (
             <div className="field">
               <span className="field-label">Tilgangsnivå</span>
-              <span className={`nivaa-badge ${b.nivaa}`} style={{ alignSelf: "flex-start" }}>
-                <span className={`nivaa-prikk ${b.nivaa}`} />
-                {TILGANGSNIVAER.find((n) => n.verdi === b.nivaa)?.etikett ?? b.nivaa}
+              <span className="tg-chip tg-chip-admin" style={{ alignSelf: "flex-start" }}>
+                {b.tilgangsnivaNavn}
               </span>
               <div className="field-note">
-                Ditt eget tilgangsnivå kan du ikke endre — da kunne laget stått uten kontoadmin
-                uten at noen mente det. Be en annen kontoadmin gjøre det.
+                Din egen tilgang kan du ikke endre. Da kunne laget stått uten kontoadmin uten
+                at noen mente det. Be en annen kontoadmin gjøre det.
               </div>
             </div>
           ) : (
-            <NivaaVelger nivaa={nivaa} onVelg={setNivaa} erAdmin />
+            <TilgangOppsett
+              navn={b.name}
+              nivaer={nivaer}
+              nivaId={nivaId}
+              onNiva={setNivaId}
+              unntak={unntak}
+              onUnntak={setUnntak}
+              gyldigTil={gyldigTil}
+              onGyldigTil={setGyldigTil}
+            />
           ))}
 
         {fane === "varsler" && (
@@ -784,11 +953,11 @@ const EPOST_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * admin ser og kan overstyre før noe opprettes — varamedlemmer trenger sjelden mer enn
  * lesetilgang, mens ansvaret i et styre ofte er delt slik at flere trenger kontoadmin.
  *
- * Ingen får `orgadmin` automatisk. Å gi bort nøklene til kontosidene skal være en handling
+ * Ingen får Kontoadmin automatisk. Å gi bort nøklene til kontosidene skal være en handling
  * noen faktisk utfører, ikke noe som skjer fordi et register sier «Styreleder».
  */
-function nivaaForRolle(rolle: string): Nivaa {
-  return rolle === "Varamedlem" ? "visning" : "redigering";
+function nivaaForRolle(rolle: string): string {
+  return standardId(rolle === "Varamedlem" ? "varamedlem" : "styremedlem");
 }
 
 /**
@@ -799,9 +968,9 @@ function nivaaForRolle(rolle: string): Nivaa {
  *
  * ## To ting som er lette å gjøre feil her
  *
- * **Alle importerte får `redigering`** — ikke et nivå utledet av registerrollen. Tittelen
- * («Varamedlem», «Styreleder») er ren beskrivelse og styrer ingenting; å la den bestemme
- * tilgang ville gjenskapt nøyaktig det v1 kvittet seg med 08.08.2026.
+ * **Forhåndsvalget er Styremedlem, Varamedlem for varamedlemmer** — et forslag admin kan
+ * endre per rad, ikke et nivå tittelen bestemmer. Tittelen («Styreleder») er ren beskrivelse;
+ * å la den bestemme tilgang ville gjenskapt nøyaktig det v1 kvittet seg med 08.08.2026.
  *
  * **Duplikatsjekken går på NAVN, ikke e-post** — registeret har ingen e-postadresser. Det er
  * godt nok til å forhåndsfjerne det åpenbare; API-et avviser uansett på e-post, så en glipp
@@ -809,14 +978,14 @@ function nivaaForRolle(rolle: string): Nivaa {
  */
 function HentStyret({
   orgId,
-  erAdmin,
+  nivaer,
   finnesFra,
   onLukk,
   onLagret,
   onTilbake,
 }: {
   orgId: string;
-  erAdmin: boolean;
+  nivaer: Tilgangsniva[];
   finnesFra: OrgBruker[];
   onLukk: () => void;
   onLagret: () => Promise<void>;
@@ -826,7 +995,7 @@ function HentStyret({
     navn: string;
     rolle: string;
     epost: string;
-    nivaa: Nivaa;
+    nivaa: string;
     med: boolean;
     finnes: boolean;
   };
@@ -866,10 +1035,6 @@ function HentStyret({
   const settRad = (i: number, endring: Partial<Rad>) =>
     setRader((forrige) => forrige.map((r, j) => (j === i ? { ...r, ...endring } : r)));
 
-  // Samme sperre som i brukermodalen: ingen deler ut et nivå de ikke har selv.
-  const valgbareNivaer = erAdmin
-    ? TILGANGSNIVAER
-    : TILGANGSNIVAER.filter((n) => n.verdi !== "orgadmin");
   const valgte = rader.filter((r) => r.med && !r.finnes);
   const klare = valgte.filter((r) => EPOST_RE.test(r.epost.trim()));
 
@@ -887,7 +1052,7 @@ function HentStyret({
         await brukere.inviter(orgId, {
           name: r.navn,
           email: r.epost.trim(),
-          role: r.nivaa,
+          tilgangsnivaId: r.nivaa,
           title: r.rolle,
         });
         settRad(i, { finnes: true, med: false });
@@ -961,11 +1126,11 @@ function HentStyret({
                 value={r.nivaa}
                 disabled={!r.med || r.finnes || sender}
                 aria-label={`Tilgangsnivå for ${r.navn}`}
-                onChange={(e) => settRad(i, { nivaa: e.target.value as Nivaa })}
+                onChange={(e) => settRad(i, { nivaa: e.target.value })}
               >
-                {valgbareNivaer.map((n) => (
-                  <option key={n.verdi} value={n.verdi}>
-                    {n.etikett}
+                {nivaer.map((n) => (
+                  <option key={n.id} value={n.id}>
+                    {n.navn}
                   </option>
                 ))}
               </select>

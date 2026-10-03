@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import * as ikoner from "lucide-react";
 import { Settings } from "lucide-react";
 import { menyFor } from "@/lib/moduler";
+import { useOkt } from "./OktProvider";
 import { initialer } from "./felles";
 import OrgVelger from "./OrgVelger";
 import Temaknapp from "./Temaknapp";
@@ -59,7 +60,8 @@ export default function Sidebar({
   onSok: () => void;
 }) {
   const sti = usePathname();
-  const grupper = menyFor(aktiverteModuler, oktKjent);
+  const { synlig } = useOkt();
+  const grupper = menyFor(aktiverteModuler, oktKjent, synlig);
 
   return (
     <nav

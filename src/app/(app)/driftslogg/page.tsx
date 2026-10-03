@@ -6,9 +6,10 @@ import * as ikoner from "lucide-react";
 import { Plus, type LucideIcon } from "lucide-react";
 import Layout from "@/components/Layout";
 import { Feil, Tom, useOrgData } from "@/components/felles";
+import { SkjulteSensitive } from "@/components/Sensitiv";
 import { Knapperad, Modal, Nedtrekk, Tekstfelt, Tekstomrade, useSending } from "@/components/skjema";
 import { useOkt } from "@/components/OktProvider";
-import { driftslogg, leverandorer } from "@/lib/klient";
+import { driftslogg, leverandorer, sensitiv } from "@/lib/klient";
 // Ren fil uten server-importer — leses av både denne siden og aggregeringen på serveren.
 import { KILDE_ETIKETT, LOGGKILDER, type Loggkilde, type Loggpost } from "@/lib/driftsloggslag";
 
@@ -26,7 +27,7 @@ import { KILDE_ETIKETT, LOGGKILDER, type Loggkilde, type Loggpost } from "@/lib/
  */
 export default function Driftslogg() {
   const router = useRouter();
-  const { aktivOrg } = useOkt();
+  const { kan } = useOkt();
   const { data, feil, laster, last, orgId } = useOrgData((o) => driftslogg.liste(o));
   const [filter, setFilter] = useState<Loggkilde | "alle">("alle");
   const [fra, setFra] = useState("");
@@ -34,7 +35,7 @@ export default function Driftslogg() {
   const [eldsteForst, setEldsteForst] = useState(false);
   const [forer, setForer] = useState(false);
 
-  const kanRedigere = aktivOrg?.nivaa === "orgadmin" || aktivOrg?.nivaa === "redigering";
+  const kanRedigere = kan("driftslogg.skriv");
 
   // Perioden først, kilden etterpå: kildetallene på chipsene regnes av PERIODEN, slik at
   // «Avvik 12» svarer på tidsrommet styret ser på — f.eks. «hva skjedde i fjor vinter»,
@@ -147,6 +148,8 @@ export default function Driftslogg() {
           )}
         </div>
 
+        <SkjulteSensitive orgId={orgId} modul="driftslogg" oppfrisk={data} />
+
         {laster && !data ? (
           <Tom tekst="Henter …" />
         ) : poster.length === 0 ? (
@@ -176,6 +179,7 @@ export default function Driftslogg() {
                       {p.tekst && <span className="dl-tekst">{p.tekst}</span>}
                       <span className="dl-meta">
                         <span className={`dl-badge ${p.kilde}`}>{KILDE_ETIKETT[p.kilde].badge}</span>
+                        {p.notat?.sensitiv && <span className="tg-sensitiv-merke">🔒 Sensitiv</span>}
                         {p.vendorName && <span>{p.vendorName}</span>}
                         {p.aktor && <span>{p.aktor}</span>}
                       </span>
@@ -195,6 +199,18 @@ export default function Driftslogg() {
                 ) : (
                   <div key={p.id} className="dl-rad">
                     {innhold}
+                    {/* Manuelle notater har ingen side å gå til; merkingen står på raden. */}
+                    {p.notat && kan("driftslogg.sensitiv_merk") && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        onClick={() =>
+                          void sensitiv.sett(orgId!, `driftslogg/${p.notat!.id}`, !p.notat!.sensitiv).then(last)
+                        }
+                      >
+                        {p.notat.sensitiv ? "Fjern sensitiv" : "Merk sensitiv"}
+                      </button>
+                    )}
                   </div>
                 );
               })}

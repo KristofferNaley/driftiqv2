@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { meg, type MegSvar } from "@/lib/klient";
+import type { Rettighet, Tilgangsmodul } from "@/lib/rettigheter";
 
 /**
  * Økten: hvem er innlogget, hvilken organisasjon er aktiv, og hva har den av moduler.
@@ -21,6 +22,17 @@ type Org = MegSvar["organisasjoner"][number];
 type Okt = {
   bruker: MegSvar | null;
   aktivOrg: Org | null;
+  /**
+   * Har den innloggede rettigheten i aktiv org? (BL-185) Brukes til å SKJULE knapper —
+   * serveren sjekker uansett. Rettighetene kommer ferske fra `/api/meg`, aldri fra
+   * localStorage, så en endret tilgang slår inn ved neste henting.
+   */
+  kan: (rettighet: Rettighet) => boolean;
+  /**
+   * Skal menypunktet (modulnøkkel eller fast sti som «/innstillinger») vises? Ingen i en
+   * modul skjuler den; Brukere følger Kontoadmin. Samme predikat avgjør 403-siden i Layout.
+   */
+  synlig: (nokkel: string) => boolean;
   velgOrg: (orgId: string) => void;
   versjon: string;
   laster: boolean;
@@ -94,6 +106,19 @@ export function OktProvider({ versjon, children }: { versjon: string; children: 
     };
   }, [router]);
 
+  const kan = (r: Rettighet) => aktivOrg?.rettigheter.includes(r) ?? false;
+  const synlig = (nokkel: string): boolean => {
+    const t = aktivOrg?.tilgang;
+    if (!t) return false;
+    if (nokkel === "dashboard") return true;
+    if (nokkel === "brukere") return kan("brukere.endre");
+    // Innstillinger samler også det driftsnivåer trenger: avvikskategoriene og bygningsinfo.
+    if (nokkel === "/innstillinger") {
+      return kan("innstillinger.endre") || kan("avvik.behandle") || kan("internkontroll.endre");
+    }
+    return (t.moduler[nokkel as Tilgangsmodul]?.nivaa ?? "ingen") !== "ingen";
+  };
+
   const velgOrg = (orgId: string) => {
     const org = bruker?.organisasjoner.find((o) => o.id === orgId);
     if (!org) return;
@@ -102,7 +127,17 @@ export function OktProvider({ versjon, children }: { versjon: string; children: 
   };
 
   return (
-    <OktKontekst.Provider value={{ bruker, aktivOrg, velgOrg, versjon, laster }}>
+    <OktKontekst.Provider
+      value={{
+        bruker,
+        aktivOrg,
+        kan,
+        synlig,
+        velgOrg,
+        versjon,
+        laster,
+      }}
+    >
       {children}
     </OktKontekst.Provider>
   );

@@ -63,8 +63,8 @@ function omMndr(mndr: number): string {
 export default function Rutinebygger({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
-  const { aktivOrg } = useOkt();
-  const kanEndre = aktivOrg?.nivaa === "orgadmin" || aktivOrg?.nivaa === "redigering";
+  const { aktivOrg, kan } = useOkt();
+  const kanEndre = kan("rutiner.endre");
 
   const { data, feil: lastefeil, laster, orgId } = useOrgData((o) => rutiner.hent(o, id), [id]);
 

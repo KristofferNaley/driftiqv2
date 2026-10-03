@@ -69,9 +69,9 @@ const utloperSnart = (a: Parkeringsavtale) =>
   !a.endedAt && a.endDate !== null && (dagerSiden(a.endDate) ?? -999) >= -60;
 
 export default function Parkering() {
-  const { aktivOrg } = useOkt();
-  const kanEndre = aktivOrg?.nivaa === "orgadmin" || aktivOrg?.nivaa === "redigering";
-  const erAdmin = aktivOrg?.nivaa === "orgadmin";
+  const { kan } = useOkt();
+  const kanEndre = kan("parkering.endre");
+  const erAdmin = kan("parkering.administrer");
 
   const [fane, setFane] = useState<Fane>("plasser");
   const [filter, setFilter] = useState<PlassFilter>("alle");

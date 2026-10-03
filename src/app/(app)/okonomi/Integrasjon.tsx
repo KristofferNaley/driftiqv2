@@ -14,8 +14,8 @@ import { kroner } from "@/lib/okonomiregler";
  * ved eierskifte) står som Kommer under. Rekkefølgen og grensene er docs/fiken.md.
  */
 export default function Integrasjon() {
-  const { aktivOrg } = useOkt();
-  const erAdmin = aktivOrg?.nivaa === "orgadmin";
+  const { kan } = useOkt();
+  const erAdmin = kan("okonomi.administrer");
   const { data, feil, setFeil, laster, last, orgId } = useOrgData((o) => okonomi.fiken.status(o));
   const [melding, setMelding] = useState<string | null>(null);
   const [jobber, setJobber] = useState(false);

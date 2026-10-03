@@ -48,7 +48,7 @@ const passerer = (h: Hjulhendelse, f: Filter) =>
   f === "alle" ? true : f === "styrearbeid" ? h.kategori !== "oppgave" : h.kategori === f;
 
 export default function Arshjul() {
-  const { aktivOrg } = useOkt();
+  const { aktivOrg, kan } = useOkt();
   const [aar, setAar] = useState(new Date().getFullYear());
   const [filter, setFilter] = useState<Filter>("alle");
   const [skjema, setSkjema] = useState<Hjulhendelse | "ny" | null>(null);
@@ -63,7 +63,7 @@ export default function Arshjul() {
     [aar],
   );
 
-  const kanEndre = aktivOrg?.nivaa === "orgadmin" || aktivOrg?.nivaa === "redigering";
+  const kanEndre = kan("arshjul.endre");
   const synlige = useMemo(
     () => (data?.hendelser ?? []).filter((h) => passerer(h, filter)),
     [data, filter],

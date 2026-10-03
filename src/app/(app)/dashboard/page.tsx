@@ -52,7 +52,7 @@ const TG_FARGE: Record<string, string> = {
 };
 
 export default function Dashbord() {
-  const { aktivOrg } = useOkt();
+  const { aktivOrg, synlig } = useOkt();
   const { data, feil, laster } = useOrgData((o) => dashbord.hent(o));
   const orgId = aktivOrg?.id;
 
@@ -81,8 +81,11 @@ export default function Dashbord() {
   const lagringsko = useRef<Promise<unknown>>(Promise.resolve());
 
   const erPa = useCallback(
-    (modul?: string) => !modul || modulErAktivert(aktivOrg?.enabledModules ?? null, modul as never),
-    [aktivOrg],
+    // Modulen må være på OG brukeren må ha tilgang (BL-185) — dashbordet er alltid synlig,
+    // men kort fra moduler uten tilgang skjules.
+    (modul?: string) =>
+      !modul || (modulErAktivert(aktivOrg?.enabledModules ?? null, modul as never) && synlig(modul)),
+    [aktivOrg, synlig],
   );
 
   /** Kortet tegnes: synlig, og modulen er på. Kort for avslåtte moduler beholder plassen sin. */

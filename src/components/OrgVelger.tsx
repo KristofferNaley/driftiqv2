@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { useOkt } from "./OktProvider";
-import { NIVA_ETIKETT } from "@/lib/nivaer";
 
 /**
  * Hvilken organisasjon man er inne i — øverst i sidemenyen, rett over Dashboard.
@@ -79,9 +78,8 @@ export default function OrgVelger() {
             >
               <span style={{ minWidth: 0 }}>
                 <span className="org-valg-navn">{o.name}</span>
-                {/* Etiketten, ikke råverdien — «orgadmin» er et kodenavn. */}
                 <span className="org-valg-niva">
-                  {o.tittel?.trim() || NIVA_ETIKETT[o.nivaa] || o.nivaa}
+                  {o.tittel?.trim() || o.tilgangsniva || "Ingen tilgang"}
                 </span>
               </span>
               {o.id === aktivOrg.id && (

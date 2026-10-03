@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Layout from "@/components/Layout";
 import { Feil, Tom, dato, useOrgData } from "@/components/felles";
+import { SkjulteSensitive } from "@/components/Sensitiv";
 import { Knapperad, Modal, Nedtrekk, Tekstfelt, Tekstomrade, useSending } from "@/components/skjema";
 import { avvik, enheter, leverandorer, oppgaver, type Avvik, type AvvikSok } from "@/lib/klient";
 import { STATUS_VISNING, kategoriEtikett, lesKategorier } from "@/lib/avvikkategorier";
@@ -181,6 +182,7 @@ export default function AvvikSide() {
           {data && data.sider > 1 && (
             <Sider side={data.side} sider={data.sider} total={data.total} onBytt={setSide} />
           )}
+          <SkjulteSensitive orgId={orgId} modul="avvik" oppfrisk={data} />
         </div>
       </div>
 
@@ -245,6 +247,7 @@ function AvviksRad({
     <button className="avvik-rad" onClick={onKlikk}>
       <span className="avvik-nr">{a.number ? `#${String(a.number).padStart(3, "0")}` : "—"}</span>
       <span className="avvik-tittel" title={a.title}>
+        {a.sensitive && <span className="tg-sensitiv-merke">🔒 </span>}
         {a.title}
       </span>
       <span className="avvik-celle" title={a.reportedAt}>

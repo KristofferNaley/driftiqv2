@@ -1,5 +1,6 @@
 "use client";
 
+import { SensitivBryter } from "@/components/Sensitiv";
 import { useCallback, useEffect, useState } from "react";
 import {
   Archive,
@@ -444,6 +445,13 @@ export default function KontraktDetaljModal({
                   hoyre={
                     data.aiReadable ? <span className="badge info">Ja</span> : <span className="badge muted">Nei</span>
                   }
+                />
+                <SensitivBryter
+                  orgId={orgId}
+                  sti={`contracts/${id}`}
+                  modul="kontrakter"
+                  verdi={data.sensitive ?? false}
+                  onEndret={() => void onEndret()}
                 />
               </>
             )}

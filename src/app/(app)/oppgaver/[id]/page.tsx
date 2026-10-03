@@ -16,7 +16,7 @@ import { byggSerier, type Serie } from "@/lib/maleserier";
 
 export default function Oppgavedetalj({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { aktivOrg } = useOkt();
+  const { kan } = useOkt();
   const { data, feil, laster, last, orgId } = useOrgData((o) => oppgaver.hent(o, id), [id]);
   const [fane, setFane] = useState<Fane>("oppgaven");
   const [kvitterer, setKvitterer] = useState(false);
@@ -32,7 +32,7 @@ export default function Oppgavedetalj({ params }: { params: Promise<{ id: string
    * En visningsbruker får derfor kortet, ikke skjemaet — et skjema med låste felter later som
    * det er redigerbart, og det er verre enn å vise verdiene rett fram.
    */
-  const kanRedigere = aktivOrg?.nivaa === "orgadmin" || aktivOrg?.nivaa === "redigering";
+  const kanRedigere = kan("oppgaver.endre");
 
   if (laster || !data) {
     return (
@@ -146,7 +146,8 @@ export default function Oppgavedetalj({ params }: { params: Promise<{ id: string
               // er noe man gjør TIL loggen, og knappen står nå der resultatet vises.
               // `redigering` er kravet i API-et — en visningsbruker skal ikke se en knapp som
               // svarer 403.
-              kanRedigere && (
+              // Manuell kvittering krever Redigere; Lese kvitterer ut med QR (BL-185).
+              kan("oppgaver.kvitter_manuelt") && (
                 <button className="btn btn-primary" onClick={() => setKvitterer(true)}>
                   <Check size={16} strokeWidth={2} aria-hidden />
                   Kvitter ut

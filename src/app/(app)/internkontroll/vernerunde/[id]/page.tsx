@@ -1,5 +1,6 @@
 "use client";
 
+import { SensitivBryter } from "@/components/Sensitiv";
 import { use, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Lock, Plus } from "lucide-react";
@@ -153,6 +154,15 @@ export default function Vernerunde({ params }: { params: Promise<{ id: string }>
         </Link>
 
         <Feil melding={feil} />
+
+        <div className="print-skjul">
+          <SensitivBryter
+            orgId={orgId!}
+            sti={`hms/rounds/${data.id}`}
+            modul="internkontroll"
+            verdi={data.sensitive ?? false}
+          />
+        </div>
 
         {/* Deltakerne øverst — befaringen er planlagt med folk og dato før punktene gås gjennom. */}
         <div className="vr-folk print-skjul">

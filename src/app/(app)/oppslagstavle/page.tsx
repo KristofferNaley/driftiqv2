@@ -46,10 +46,10 @@ type Fane = "innhold" | "oppsett";
 const lik = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 export default function Oppslagstavle() {
-  const { aktivOrg } = useOkt();
+  const { kan } = useOkt();
   const router = useRouter();
-  const kanRedigere = aktivOrg?.nivaa === "orgadmin" || aktivOrg?.nivaa === "redigering";
-  const erAdmin = aktivOrg?.nivaa === "orgadmin";
+  const kanRedigere = kan("oppslagstavle.endre");
+  const erAdmin = kan("oppslagstavle.administrer");
 
   const [fane, setFane] = useState<Fane>("innhold");
   // `o` følger med svaret: etter et orgbytte står forrige orgs data igjen til de nye er hentet,

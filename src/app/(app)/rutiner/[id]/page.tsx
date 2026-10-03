@@ -13,8 +13,8 @@ const MERKE: Record<string, string> = { utkast: "muted", aktiv: "ok", trenger_gj
 
 export default function Rutinedetalj({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { aktivOrg } = useOkt();
-  const kanEndre = aktivOrg?.nivaa === "orgadmin" || aktivOrg?.nivaa === "redigering";
+  const { kan } = useOkt();
+  const kanEndre = kan("rutiner.endre");
   const { data, feil, laster, last, orgId } = useOrgData((o) => rutiner.hent(o, id), [id]);
 
   if (laster || !data) {

@@ -41,13 +41,12 @@ export default function Okonomi({
   searchParams: Promise<{ fane?: string; apen?: string }>;
 }) {
   const { fane: faneStart, apen: apenStart } = use(searchParams);
-  const { aktivOrg } = useOkt();
+  const { kan } = useOkt();
   const [fane, setFane] = useState<OkonomiFane>(erFane(faneStart) ? faneStart : "oversikt");
   const [apenFaktura, setApenFaktura] = useState<string | null>(apenStart ?? null);
 
-  const nivaa = aktivOrg?.nivaa;
-  const erAdmin = nivaa === "orgadmin";
-  const kanRedigere = erAdmin || nivaa === "redigering";
+  const erAdmin = kan("okonomi.administrer");
+  const kanRedigere = kan("okonomi.endre");
 
   function gaaTil(ny: OkonomiFane, fakturaId?: string) {
     setApenFaktura(fakturaId ?? null);

@@ -15,6 +15,7 @@
  *    raden man redigerer er fortsatt synlig ved siden av skuffen.
  */
 
+import { SensitivBryter, SkjulteSensitive } from "@/components/Sensitiv";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Feil, Tom, dato, useOrgData } from "@/components/felles";
@@ -104,6 +105,7 @@ export function Risiko() {
   return (
     <>
       <Feil melding={feil} />
+      <SkjulteSensitive orgId={orgId} modul="internkontroll" oppfrisk={data} />
 
       {/* Vurderingsvelgeren: driftsbildet er standard, hvert prosjekt er sin egen
           avgrensede vurdering — matrise, KPI-er og liste følger valget. */}
@@ -684,6 +686,15 @@ function FareSkuff({
         }
       >
         <Feil melding={feil} />
+        {fare && (
+          <SensitivBryter
+            orgId={orgId}
+            sti={`hms/hazards/${fare.id}`}
+            modul="internkontroll"
+            verdi={fare.sensitive ?? false}
+            onEndret={() => void onEndret()}
+          />
+        )}
 
         {/* Tekstområde, ikke énlinjesfelt: lange titler skal kunne LESES, ikke scrolles.
             To rader — full tekstområdehøyde så ut som et beskrivelsesfelt. */}

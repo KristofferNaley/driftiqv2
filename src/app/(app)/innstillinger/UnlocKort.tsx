@@ -13,8 +13,8 @@ import { unloc } from "@/lib/klient";
  * av den, sammen med `components/UnlocNokler.tsx`.
  */
 export default function UnlocKort() {
-  const { aktivOrg } = useOkt();
-  const erAdmin = aktivOrg?.nivaa === "orgadmin";
+  const { kan } = useOkt();
+  const erAdmin = kan("leverandorer.administrer");
   const { data, feil, setFeil, laster, last, orgId } = useOrgData((o) => unloc.status(o));
   const [melding, setMelding] = useState<string | null>(null);
   const [jobber, setJobber] = useState(false);

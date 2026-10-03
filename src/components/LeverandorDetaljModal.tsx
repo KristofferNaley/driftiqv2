@@ -55,8 +55,8 @@ export default function LeverandorDetaljModal({
   /** Lista bak modalen — kalles etter skrivinger, så radene stemmer når modalen lukkes. */
   onEndret: () => Promise<void>;
 }) {
-  const { aktivOrg } = useOkt();
-  const kanRedigere = aktivOrg?.nivaa === "orgadmin" || aktivOrg?.nivaa === "redigering";
+  const { aktivOrg, kan } = useOkt();
+  const kanRedigere = kan("leverandorer.endre");
 
   const [fane, setFane] = useState<Fane>("om");
   const [data, setData] = useState<Detalj | null>(null);

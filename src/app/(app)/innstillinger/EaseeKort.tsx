@@ -14,8 +14,8 @@ import { type EaseeAnlegg, easee } from "@/lib/klient";
  * `components/EaseeLading.tsx`.
  */
 export default function EaseeKort() {
-  const { aktivOrg } = useOkt();
-  const erAdmin = aktivOrg?.nivaa === "orgadmin";
+  const { kan } = useOkt();
+  const erAdmin = kan("parkering.administrer");
   const { data, feil, setFeil, laster, last, orgId } = useOrgData((o) => easee.status(o));
   const [melding, setMelding] = useState<string | null>(null);
   const [jobber, setJobber] = useState(false);

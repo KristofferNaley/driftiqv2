@@ -29,6 +29,7 @@ import { routines } from "../db/schema/rutiner";
 import { buildingElements } from "../db/schema/vedlikehold";
 import { vendors } from "../db/schema/vendors";
 import { modulErAktivert, type ModulNokkel } from "./moduler";
+import type { EffektivTilgang, Tilgangsmodul } from "./rettigheter";
 import { hentSatser } from "./okonomi";
 import { erForfalt } from "./okonomiregler";
 import { hentOppgaver } from "./oppgaver";
@@ -47,7 +48,11 @@ export const UTLOP_VARSEL_DAGER = 180;
 
 export type Dashborddata = Awaited<ReturnType<typeof hentDashbord>>;
 
-export async function hentDashbord(db: Db, orgId: string) {
+/**
+ * `tilgang` (BL-185): et kort fra en modul brukeren har Ingen i, hentes ikke — RLS ville
+ * uansett gitt null rader, og et kort som viser «0 avvik» er feil informasjon, ikke tom.
+ */
+export async function hentDashbord(db: Db, orgId: string, tilgang?: EffektivTilgang) {
   const rader = await db
     .select({
       enabledModules: organizations.enabledModules,
@@ -57,7 +62,9 @@ export async function hentDashbord(db: Db, orgId: string) {
     .where(eq(organizations.id, orgId))
     .limit(1);
   const lagret = rader[0]?.enabledModules ?? null;
-  const pa = (n: ModulNokkel) => modulErAktivert(lagret, n);
+  const pa = (n: ModulNokkel) =>
+    modulErAktivert(lagret, n) &&
+    (!tilgang || (tilgang.moduler[n as Tilgangsmodul]?.nivaa ?? "ingen") !== "ingen");
 
   // Bare det org-en faktisk har, hentes. En avslått modul koster ingen spørring.
   const [oppgaver, avvik, kontrakter, hendelser, rutinerRader, bygningsdeler, plasser, logg, dok, lev, fakturaer, satser] =

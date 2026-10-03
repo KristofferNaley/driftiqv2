@@ -1,5 +1,6 @@
 "use client";
 
+import { SensitivBryter } from "@/components/Sensitiv";
 import { use, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Download, Eye, Trash2 } from "lucide-react";
@@ -108,6 +109,13 @@ export default function Dokumentdetalj({ params }: { params: Promise<{ id: strin
           <Rad
             tittel="Delt med AI-rådgiveren"
             hoyre={dok.aiReadable ? <span className="badge info">Ja</span> : <span className="badge muted">Nei</span>}
+          />
+          <SensitivBryter
+            orgId={orgId!}
+            sti={`documents/${dok.id}`}
+            modul="dokumentarkiv"
+            verdi={dok.sensitive ?? false}
+            onEndret={() => void last()}
           />
           {/* Tekstsøk (docs/tekstsok.md): innholdet blir søkbart i søkeboksen når teksten er trukket ut. */}
           <Rad

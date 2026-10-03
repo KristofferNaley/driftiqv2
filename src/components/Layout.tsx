@@ -4,11 +4,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Sidebar from "./Sidebar";
 import { useOkt } from "./OktProvider";
-import { NIVA_ETIKETT } from "@/lib/nivaer";
 import ProfilModal from "./ProfilModal";
 import SokModal from "./SokModal";
 import { MeldFeil } from "./MeldFeil";
 import { navtall } from "@/lib/klient";
+import { menynokkelForSti } from "@/lib/moduler";
 
 const erMobil = () =>
   typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
@@ -49,7 +49,7 @@ export default function Layout({
   aside?: ReactNode;
   children: ReactNode;
 }) {
-  const { bruker, aktivOrg, versjon, laster } = useOkt();
+  const { bruker, aktivOrg, versjon, laster, synlig } = useOkt();
   const [apen, setApen] = useState(false);
   const [sammenslatt, setSammenslatt] = useState(false);
   const sti = usePathname();
@@ -108,6 +108,12 @@ export default function Layout({
     }
   };
 
+  // Direkte URL til en modul uten tilgang: forklaring, ikke en tom side (BL-185). API-et
+  // svarer 403 uansett; dette er bare at brukeren får vite hvorfor. Vurderes først når
+  // økten er hentet, ellers blinker meldingen før tilgangen er kjent.
+  const menynokkel = menynokkelForSti(sti);
+  const ingenTilgang = !laster && !!aktivOrg && menynokkel !== null && !synlig(menynokkel);
+
   return (
     <div className="app-shell">
       {apen && <div className="sidebar-backdrop" onClick={() => setApen(false)} />}
@@ -132,7 +138,7 @@ export default function Layout({
                   aktivOrg && bruker.supportOrger?.includes(aktivOrg.id)
                     ? "Support-modus"
                     : aktivOrg
-                      ? (aktivOrg.tittel?.trim() || NIVA_ETIKETT[aktivOrg.nivaa] || null)
+                      ? (aktivOrg.tittel?.trim() || aktivOrg.tilgangsniva || null)
                       : null,
               }
             : null
@@ -181,8 +187,22 @@ export default function Layout({
         {subnav && <div className="app-subnav">{subnav}</div>}
 
         <div className={`app-body${aside ? " has-aside" : ""}`}>
-          {children}
-          {aside && <aside className="app-aside">{aside}</aside>}
+          {ingenTilgang ? (
+            <div className="page-content">
+              <div className="card tg-ingen-tilgang" role="alert">
+                <h2>Du har ikke tilgang til denne delen</h2>
+                <p>
+                  Tilgangsnivået ditt i {aktivOrg?.name ?? "laget"} gir ikke tilgang hit. Trenger du
+                  det, kan en kontoadmin i laget endre tilgangen din under Brukere.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <>
+              {children}
+              {aside && <aside className="app-aside">{aside}</aside>}
+            </>
+          )}
         </div>
       </div>
 

@@ -94,6 +94,28 @@ ikke tittel. `GET …/sensitive/<modul>` gir antallet skjulte.
 Eierregisteret (`unit_owners`) og parkeringens leietakere/venteliste er personopplysninger
 i hele tabellen, ikke per sak, og har derfor ikke merkingen. De skjules sammen med modulen.
 
+## Grensesnittet
+
+- `/api/meg` gir per org `tilgangsniva` (navn), `tilgang` (effektiv) og `rettigheter`.
+  Klienten spør `kan("avvik.journal")` fra `useOkt()` — aldri nivåverdier. Feltet `nivaa`
+  er fjernet fra svaret, så kompilatoren fant alle de gamle sammenligningene.
+- Menyen (`menyFor(…, synlig)`) skjuler moduler med Ingen; Brukere vises bare for
+  Kontoadmin; Innstillinger for Kontoadmin og for den som kan endre avvikskategorier eller
+  bygningsinfo (fanene der gates hver for seg). Direkte URL til en skjult modul gir en
+  forklaring i Layout (`menynokkelForSti`), ikke en tom side. Dashbordet er alltid synlig;
+  kort fra moduler uten tilgang hentes ikke og vises ikke.
+- **Brukere:** kolonnen Tilgangsnivå med «+ N unntak» og sluttdato. Brukermodalen åpner på
+  fanen Tilgang: nivåkort (Standard/Eget), tabell per modul (`Modultabell` i
+  `components/Tilgangsoppsett.tsx`) med Ingen/Lese/Redigere, «Ser sensitive», «Unntak» med
+  «nullstill», rettighetene i klartekst ved klikk på modulnavnet, sluttdato, oppsummering og
+  menyen brukeren får. Tittelen foreslår et nivå (`TITTEL_FORSLAG`).
+- **Innstillinger › Tilgangsnivåer:** «Standard fra DriftIQ» (låst, «Kopier til eget nivå»)
+  og «Lagets egne» (merket Eget, «+ Legg til eget»), med antall brukere per nivå.
+- **Sensitive saker:** `SensitivBryter` (vises bare med `<modul>.sensitiv_merk`) i avviks-
+  detaljen, kontraktmodalen, dokumentdetaljen, fakturadetaljen, risikoskuffen, vernerunden og
+  på manuelle logglinjer. `SkjulteSensitive` viser «N saker er skjult fordi de er sensitive»
+  i listene for Avvik, Driftslogg, Kontrakter, Dokumentarkiv, Økonomi og Internkontroll.
+
 ## Migreringen
 
 `drizzle/0072_tilgangsnivaer.sql` legger til tabellene, enumene, `access_level_id` og

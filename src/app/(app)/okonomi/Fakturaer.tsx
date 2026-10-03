@@ -1,5 +1,6 @@
 "use client";
 
+import { SensitivBryter, SkjulteSensitive } from "@/components/Sensitiv";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Paperclip } from "lucide-react";
 import { Feil, Kort, Tom, dato, datoTid, useOrgData } from "@/components/felles";
@@ -80,6 +81,7 @@ export default function Fakturaer({
   return (
     <>
       <Feil melding={feil} />
+      <SkjulteSensitive orgId={orgId} modul="okonomi" oppfrisk={data} />
 
       <div className="avvik-filter">
         <div className="pille-gruppe" style={{ marginLeft: 0 }}>
@@ -402,6 +404,14 @@ function FakturaDetalj({
             {f.paidDate && <Detalj etikett="Betalt" verdi={dato(f.paidDate)} />}
             {f.note && <Detalj etikett="Notat" verdi={f.note} />}
           </dl>
+
+          <SensitivBryter
+            orgId={orgId}
+            sti={`okonomi/fakturaer/${id}`}
+            modul="okonomi"
+            verdi={f.sensitive ?? false}
+            onEndret={() => void onEndret()}
+          />
 
           <div className="ok-vedlegg">
             <span className="field-label">Vedlegg</span>

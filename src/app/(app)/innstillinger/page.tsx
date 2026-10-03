@@ -17,6 +17,7 @@ import {
 } from "@/lib/webhookvalg";
 import EaseeKort from "./EaseeKort";
 import UnlocKort from "./UnlocKort";
+import { Tilgangsnivaer } from "./Tilgangsnivaer";
 
 /** Samme trinn som API-et — se `formatterStorrelse` i lib/lagring.ts. */
 function storrelse(n: number): string {
@@ -27,8 +28,10 @@ function storrelse(n: number): string {
 }
 
 export default function Innstillinger() {
-  const [fane, setFane] = useState<"org" | "kategorier" | "leiligheter" | "fellesomrader" | "integrasjoner" | "hendelser">("org");
-  const { aktivOrg } = useOkt();
+  const [fane, setFane] = useState<
+    "org" | "kategorier" | "leiligheter" | "fellesomrader" | "tilgangsnivaer" | "integrasjoner" | "hendelser"
+  >("org");
+  const { kan } = useOkt();
   return (
     <Layout
       tittel="Innstillinger"
@@ -42,8 +45,9 @@ export default function Innstillinger() {
             { nokkel: "leiligheter", etikett: "Leiligheter" },
             { nokkel: "fellesomrader", etikett: "Fellesområder" },
             // API-ene bak er admin-gatet uansett — fanene skjules så andre slipper en 403.
-            ...(aktivOrg?.nivaa === "orgadmin"
+            ...(kan("innstillinger.endre")
               ? [
+                  { nokkel: "tilgangsnivaer" as const, etikett: "Tilgangsnivåer" },
                   { nokkel: "integrasjoner" as const, etikett: "Integrasjoner" },
                   { nokkel: "hendelser" as const, etikett: "Hendelseslogg" },
                 ]
@@ -57,6 +61,7 @@ export default function Innstillinger() {
         {fane === "kategorier" && <Kategorier />}
         {fane === "leiligheter" && <Enheter visning="bolig" />}
         {fane === "fellesomrader" && <Enheter visning="fellesareal" />}
+        {fane === "tilgangsnivaer" && <Tilgangsnivaer />}
         {fane === "integrasjoner" && <Integrasjoner />}
         {fane === "hendelser" && <Hendelseslogg />}
       </div>
@@ -67,11 +72,11 @@ export default function Innstillinger() {
 // ---------------------------------------------------------------------------------------
 
 function Organisasjonen() {
-  const { aktivOrg } = useOkt();
+  const { kan } = useOkt();
   const { data, feil, setFeil, laster, last, orgId } = useOrgData((o) => organisasjon.hent(o));
   const [redigerer, setRedigerer] = useState(false);
   const [lasterBanner, setLasterBanner] = useState(false);
-  const erAdmin = aktivOrg?.nivaa === "orgadmin";
+  const erAdmin = kan("innstillinger.endre");
 
   async function lastOppBanner(e: React.ChangeEvent<HTMLInputElement>) {
     const fil = e.target.files?.[0];
@@ -281,11 +286,11 @@ function RedigerBygg({
  * sitt i lista og i rapportene.
  */
 function Kategorier() {
-  const { aktivOrg } = useOkt();
+  const { kan } = useOkt();
   const { data, feil, setFeil, laster, last, orgId } = useOrgData((o) => organisasjon.hent(o));
   const [rader, setRader] = useState<Array<{ verdi?: string; etikett: string; aktiv: boolean }>>([]);
   const [lagrer, setLagrer] = useState(false);
-  const kanEndre = aktivOrg?.nivaa === "orgadmin" || aktivOrg?.nivaa === "redigering";
+  const kanEndre = kan("internkontroll.endre") || kan("innstillinger.endre");
 
   useEffect(() => {
     if (!data) return;
