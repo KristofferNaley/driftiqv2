@@ -1,8 +1,7 @@
 # Modultilgang per bruker — designnotat
 
-> **Erstattet av BL-185 (03.10.2026).** Tilgangen bygges nå som navngitte rettigheter i
-> `src/lib/rettigheter.ts` + tilgangsnivåer med unntak per modul — se
-> `docs/beslutninger.md` 03.10.2026. Lekkasjeflatene og fallgruvene under gjelder fortsatt
+> **Erstattet av BL-185 (03.10.2026)** — se `docs/tilgang.md`. Tilgangen er navngitte
+> rettigheter i `src/lib/rettigheter.ts` + tilgangsnivåer med unntak per modul. Lekkasjeflatene og fallgruvene under gjelder fortsatt
 > og er sjekklisten for arbeidet; datamodellen her (JSON på medlemskapet) er forkastet.
 
 *Utkast 20.09.2026. Henger sammen med

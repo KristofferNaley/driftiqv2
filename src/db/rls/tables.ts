@@ -129,6 +129,13 @@ export const UNNTATT: Readonly<Record<string, string>> = {
   // Selve tilgangstabellen. Org-velgeren i sidemenyen må lese medlemskap på tvers av alle
   // org-ene brukeren tilhører, altså per definisjon utenfor én org-kontekst.
   user_org_memberships: "org-velgeren må lese medlemskap på tvers",
+  // Tilgangsnivåene (BL-185). Samme begrunnelse som medlemskapet: tilgangsgaten og
+  // RLS-funksjonen `tilgang_modul()` må lese dem for å AVGJØRE hva brukeren ser, og
+  // standardnivåene har `org_id` NULL og deles av alle. Lagets egne nivåer filtreres på
+  // org_id i `lib/tilgangsnivaer.ts`; skriving går bare gjennom Kontoadmin-ruter.
+  access_levels: "tilgangsnivåer, leses av tilgangsgaten; standardnivåene har ingen org",
+  access_level_modules: "barnetabell av access_levels, samme begrunnelse",
+  membership_overrides: "unntak på medlemskapet, samme begrunnelse som user_org_memberships",
   // Org-metadata. Plattformpanelet og /organizations lister på tvers.
   organizations: "org-metadata, listes på tvers av plattformpanelet",
   // Plattformens egne tabeller — superadmin-only, aldri eksponert for kundebrukere.

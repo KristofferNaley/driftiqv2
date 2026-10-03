@@ -108,7 +108,7 @@ describe("eget tilgangsnivå", () => {
       feiler(() => endreMedlemskap(db, org, a, { role: "redigering" }, som(a))),
     );
     expect(feil?.status).toBe(400);
-    expect(feil?.message).toMatch(/eget tilgangsnivå/);
+    expect(feil?.message).toMatch(/din egen tilgang/);
     expect(await nivaaFor(a, org)).toBe("orgadmin");
   });
 
@@ -151,7 +151,7 @@ describe("siste kontoadmin", () => {
       feiler(() => endreMedlemskap(db, org, a, { role: "redigering" }, som(b))),
     );
     expect(feil?.status).toBe(400);
-    expect(feil?.message).toMatch(/minst én administrator/);
+    expect(feil?.message).toMatch(/minst én kontoadmin/);
     expect(await nivaaFor(a, org)).toBe("orgadmin");
   });
 

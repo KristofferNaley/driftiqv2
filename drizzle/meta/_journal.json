@@ -505,6 +505,13 @@
       "when": 1790889142324,
       "tag": "0071_statistikk_indekser",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1791024429236,
+      "tag": "0072_tilgangsnivaer",
+      "breakpoints": true
     }
   ]
 }

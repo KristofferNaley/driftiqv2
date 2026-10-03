@@ -1,5 +1,6 @@
 import { boolean, date, integer, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { organizations } from "./organizations";
+import { sensitivKolonner } from "./sensitiv";
 import { vendors } from "./vendors";
 
 /**
@@ -14,6 +15,8 @@ import { vendors } from "./vendors";
  */
 export const contracts = pgTable("contracts", {
   id: varchar("id").primaryKey(),
+  /** «Sensitiv sak» (BL-185) — se `sensitiv.ts`. */
+  ...sensitivKolonner(),
   orgId: varchar("org_id")
     .notNull()
     .references(() => organizations.id),

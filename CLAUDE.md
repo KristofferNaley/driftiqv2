@@ -178,7 +178,14 @@ Ingen rutehandler skrives for hånd — en `route.ts` er 3–6 linjer med
   `beregnTilgang` i `rettigheter.ts`). Krav er `medlem`/`lese`/`redigere`/`kontoadmin`;
   handlinger som krevde Kontoadmin før BL-185 (godkjenne fakturaer, skjermoppsett,
   integrasjoner) har krav `kontoadmin` også inne i driftsmodulene — ellers hadde Styremedlem
-  fått mer enn Redigering hadde. Medlemskapets *tittel* styrer ingenting.
+  fått mer enn Redigering hadde. Medlemskapets *tittel* styrer ingenting. Modellen,
+  reglene og migreringen: `docs/tilgang.md`.
+- **Kontoadmin-regelen** (minst én aktiv, ikke-agent kontoadmin uten sluttdato) håndheves av
+  `medKontoadminVakt` i `lib/tilgangsnivaer.ts`, som kjører endringen i en SAVEPOINT og
+  ruller tilbake — sjekken skjer ETTER endringen, så den krever `withOrg`. Ny kode som
+  endrer medlemskap, nivå, sluttdato eller agentflagg skal gjennom den.
+- `user_org_memberships.role` er det gamle nivået og holdes bare i takt (`gammeltNiva`);
+  tilgangen kommer fra `access_level_id` + `membership_overrides` + `valid_until`.
 - **«Kundens brukere» er én regel:** `erKundebruker`/`erKundensBruker` i
   `src/lib/kundebrukere.ts` — uten plattformrollene og uten agentkontoer (`users.is_agent`,
   satt i panelets Tilgang-fane). Onboarding, «sist aktiv», innlogginger og kundehelse skal
@@ -340,7 +347,8 @@ rører integrasjonen.
 
 Øvrige notater: `docs/oppslagstavle.md` (infoskjermene; skjermens anonyme token-inngang),
 `docs/tekstsok.md`, `docs/leverandorportal.md` (designutkast, ikke bygget),
-`docs/mobilapp.md` og `docs/modultilgang.md` (designutkast, ikke bygget), `docs/fdv.md`,
+`docs/tilgang.md` (tilgangsnivåer, rettigheter, sensitive saker — BL-185),
+`docs/mobilapp.md` (designutkast, ikke bygget), `docs/modultilgang.md` (erstattet av tilgang.md), `docs/fdv.md`,
 `docs/mcp-servere.md`, `docs/plattformpanel.md` (bruksnotat for plattformadmin: kundesiden,
 aktiv vs. demo, support-sesjon, slette kunde, feilsøking av tom kundeapp).
 

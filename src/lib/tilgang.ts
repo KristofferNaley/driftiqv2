@@ -32,9 +32,13 @@ import {
   supportTilgang,
   tillater,
   type EffektivTilgang,
+  type Modultilgang,
+  type Nivadefinisjon,
   type Rettighet,
   type Rettighetsdef,
+  type Tilgangsmodul,
 } from "./rettigheter";
+import { accessLevelModules, accessLevels, membershipOverrides } from "../db/schema/tilgang";
 import { userOrgMemberships, type User, type UserOrgMembership } from "../db/schema/users";
 
 /** Maks levetid for en support-sesjon. Etter dette må plattformadmin starte en ny med ny
@@ -178,10 +182,83 @@ export async function hentTilgang(db: Db, orgId: string, bruker: User): Promise<
   const m = await krevOrgTilgang(db, orgId, bruker);
   if (m === null) return supportTilgang();
 
-  const niva = STANDARDNIVAER.find((n) => n.nokkel === FRA_GAMMELT_NIVA[m.role])?.def;
-  const tilgang = niva ? beregnTilgang({ niva, iDag: osloDato(new Date()) }) : null;
-  if (!tilgang) throw new Tilgangsfeil(403, "Ingen tilgang til denne organisasjonen");
+  const tilgang = await lesTilgang(db, m);
+  if (!tilgang) {
+    throw new Tilgangsfeil(
+      403,
+      `Tilgangen din til denne organisasjonen gjaldt til ${datoTekst(m.validUntil)}. ` +
+        "Ta kontakt med en kontoadmin i laget hvis du fortsatt trenger den.",
+    );
+  }
   return tilgang;
+}
+
+function datoTekst(iso: string | null): string {
+  if (!iso) return "en dato som er passert";
+  const [aa, mm, dd] = iso.split("-");
+  return `${dd}.${mm}.${aa}`;
+}
+
+/**
+ * Nivådefinisjonen et medlemskap peker på. Uten `access_level_id` (rader fra før BL-185 som
+ * oppstarten ennå ikke har fylt, eller testrader) regnes den ut fra det gamle nivået — samme
+ * tabell som migreringen bruker, så svaret er det samme før og etter.
+ */
+export async function lesNiva(
+  db: Db,
+  m: Pick<UserOrgMembership, "accessLevelId" | "role">,
+): Promise<Nivadefinisjon> {
+  if (!m.accessLevelId) {
+    return STANDARDNIVAER.find((n) => n.nokkel === FRA_GAMMELT_NIVA[m.role])?.def ?? {
+      kontoadmin: false,
+      moduler: {},
+    };
+  }
+  const [niva] = await db
+    .select({ isAdmin: accessLevels.isAdmin })
+    .from(accessLevels)
+    .where(eq(accessLevels.id, m.accessLevelId))
+    .limit(1);
+  const moduler = await db
+    .select()
+    .from(accessLevelModules)
+    .where(eq(accessLevelModules.accessLevelId, m.accessLevelId));
+  return {
+    kontoadmin: niva?.isAdmin ?? false,
+    moduler: Object.fromEntries(
+      moduler.map((r) => [r.module, { nivaa: r.level, serSensitive: r.seesSensitive }]),
+    ),
+  };
+}
+
+export async function lesUnntak(
+  db: Db,
+  medlemskapId: string,
+): Promise<Partial<Record<Tilgangsmodul, Modultilgang>>> {
+  const rader = await db
+    .select()
+    .from(membershipOverrides)
+    .where(eq(membershipOverrides.membershipId, medlemskapId));
+  return Object.fromEntries(
+    rader.map((r) => [r.module, { nivaa: r.level, serSensitive: r.seesSensitive }]),
+  );
+}
+
+/**
+ * Effektiv tilgang for ett medlemskap — `null` etter sluttdatoen. Eksportert for `/api/meg`,
+ * som regner den ut for alle lagene brukeren sitter i.
+ */
+export async function lesTilgang(
+  db: Db,
+  m: UserOrgMembership,
+  iDag = osloDato(new Date()),
+): Promise<EffektivTilgang | null> {
+  return beregnTilgang({
+    niva: await lesNiva(db, m),
+    unntak: await lesUnntak(db, m.id),
+    gyldigTil: m.validUntil,
+    iDag,
+  });
 }
 
 /**

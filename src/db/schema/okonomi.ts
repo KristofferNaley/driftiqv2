@@ -1,5 +1,6 @@
 import { boolean, date, index, integer, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core";
 import { organizations } from "./organizations";
+import { sensitivKolonner } from "./sensitiv";
 import { units } from "./units";
 import { users } from "./users";
 import { vendors } from "./vendors";
@@ -221,6 +222,8 @@ export const feeRunLines = pgTable("fee_run_lines", {
  */
 export const supplierInvoices = pgTable("supplier_invoices", {
   id: varchar("id").primaryKey(),
+  /** «Sensitiv sak» (BL-185) — se `sensitiv.ts`. */
+  ...sensitivKolonner(),
   orgId: varchar("org_id")
     .notNull()
     .references(() => organizations.id, { onDelete: "cascade" }),

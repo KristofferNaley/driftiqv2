@@ -1,5 +1,6 @@
 import { bigint, date, integer, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { organizations } from "./organizations";
+import { sensitivKolonner } from "./sensitiv";
 import { safetyRoundItems, safetyRounds } from "./internkontroll";
 import { completions, tasks } from "./tasks";
 import { units } from "./units";
@@ -12,6 +13,8 @@ import { vendors } from "./vendors";
  */
 export const deviations = pgTable("deviations", {
   id: varchar("id").primaryKey(),
+  /** «Sensitiv sak» (BL-185) — se `sensitiv.ts`. */
+  ...sensitivKolonner(),
   orgId: varchar("org_id")
     .notNull()
     .references(() => organizations.id),

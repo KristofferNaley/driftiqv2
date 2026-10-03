@@ -1,5 +1,6 @@
 import { boolean, date, integer, pgTable, text, timestamp, unique, varchar } from "drizzle-orm/pg-core";
 import { organizations } from "./organizations";
+import { sensitivKolonner } from "./sensitiv";
 import { users } from "./users";
 
 /**
@@ -66,6 +67,8 @@ export const hmsGoalApprovals = pgTable(
  */
 export const hazards = pgTable("hazards", {
   id: varchar("id").primaryKey(),
+  /** «Sensitiv sak» (BL-185) — se `sensitiv.ts`. */
+  ...sensitivKolonner(),
   orgId: varchar("org_id")
     .notNull()
     .references(() => organizations.id, { onDelete: "cascade" }),
@@ -192,6 +195,8 @@ export const safetyRoundChecklistItems = pgTable("safety_round_checklist_items",
  */
 export const safetyRounds = pgTable("safety_rounds", {
   id: varchar("id").primaryKey(),
+  /** «Sensitiv sak» (BL-185) — se `sensitiv.ts`. */
+  ...sensitivKolonner(),
   orgId: varchar("org_id")
     .notNull()
     .references(() => organizations.id, { onDelete: "cascade" }),
@@ -288,6 +293,8 @@ export const hmsEvaluations = pgTable(
   "hms_evaluations",
   {
     id: varchar("id").primaryKey(),
+    /** «Sensitiv sak» (BL-185) — se `sensitiv.ts`. */
+    ...sensitivKolonner(),
     orgId: varchar("org_id")
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),

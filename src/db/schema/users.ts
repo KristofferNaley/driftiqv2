@@ -1,5 +1,6 @@
-import { boolean, pgEnum, pgTable, text, timestamp, unique, varchar } from "drizzle-orm/pg-core";
+import { boolean, date, index, pgEnum, pgTable, text, timestamp, unique, varchar } from "drizzle-orm/pg-core";
 import { organizations } from "./organizations";
+import { accessLevels } from "./tilgang";
 
 /**
  * PLATTFORMAKSEN — hvem brukeren er i DriftIQ, uavhengig av organisasjon.
@@ -80,7 +81,20 @@ export const userOrgMemberships = pgTable(
     orgId: varchar("org_id")
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
+    /**
+     * Det gamle nivået fra før BL-185. Holdes i takt med `accessLevelId` (orgadmin ⇔
+     * Kontoadmin, ellers redigering/visning etter om nivået redigerer noe) til alle lesere
+     * er over på tilgangsnivået, og fjernes da i en egen migrasjon. Styrer IKKE tilgangen.
+     */
     role: accessLevelEnum("role").notNull().default("visning"),
+    /**
+     * Tilgangsnivået (BL-185). Nullbar bare fordi kolonnen kom etter radene: oppstarten
+     * fyller den fra `role` (`lib/tilgangsmigrering.ts`), og alt som oppretter medlemskap
+     * setter den. Står den likevel tom, regnes nivået ut fra `role` som før.
+     */
+    accessLevelId: varchar("access_level_id").references(() => accessLevels.id),
+    /** Siste dag tilgangen gjelder, inklusiv. NULL = løpende. */
+    validUntil: date("valid_until"),
     /** Ren beskrivelse — styrer ingenting. Nivået over er det eneste som gjelder. */
     title: varchar("title"),
     /**
@@ -101,7 +115,10 @@ export const userOrgMemberships = pgTable(
     dashboardLayout: text("dashboard_layout"),
     createdAt: timestamp("created_at").defaultNow(),
   },
-  (t) => [unique("uq_user_org").on(t.userId, t.orgId)],
+  (t) => [
+    unique("uq_user_org").on(t.userId, t.orgId),
+    index("idx_memberships_access_level").on(t.accessLevelId),
+  ],
 );
 
 export type User = typeof users.$inferSelect;

@@ -1,5 +1,6 @@
 import { boolean, date, integer, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { organizations } from "./organizations";
+import { sensitivKolonner } from "./sensitiv";
 
 /**
  * En mappe kunden har laget selv. De seks standardmappene ligger IKKE her — de er
@@ -24,6 +25,8 @@ export const documentFolders = pgTable("document_folders", {
 /** Et dokument i arkivet. Fila ligger under `uploads/orgs/{orgId}/documents`. */
 export const documents = pgTable("documents", {
   id: varchar("id").primaryKey(),
+  /** «Sensitiv sak» (BL-185) — se `sensitiv.ts`. */
+  ...sensitivKolonner(),
   orgId: varchar("org_id")
     .notNull()
     .references(() => organizations.id, { onDelete: "cascade" }),

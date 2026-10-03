@@ -18,6 +18,7 @@ import { adminPool, dbNavn, lukkPooler, medEierklient, verifiserRoller } from ".
 import { settOpp } from "../src/db/rls/setup";
 import { kjorFeltmigrering } from "../src/lib/tavlemigrering";
 import { kjorAvtalehistorikk } from "../src/lib/avtalehistorikk";
+import { kjorTilgangsmigrering } from "../src/lib/tilgangsmigrering";
 
 const APP_DB_USER = process.env.APP_DB_USER ?? "driftiq_v2_app";
 const APP_DB_PASSWORD = process.env.APP_DB_PASSWORD;
@@ -50,6 +51,11 @@ async function main(): Promise<void> {
   });
 
   await verifiserRoller();
+
+  // Standardnivåene og medlemskap uten tilgangsnivå (lib/tilgangsmigrering.ts, BL-185).
+  // Først av datastegene: tilgangsgaten og RLS-funksjonen leser begge nivåene.
+  const tilgang = await kjorTilgangsmigrering();
+  if (tilgang > 0) console.log(`[oppstart] tilgang: ${tilgang} medlemskap fikk tilgangsnivå fra gammelt nivå`);
 
   // Datamigrering som trenger applikasjonslogikk (se lib/tavlemigrering.ts). Idempotent.
   const felt = await kjorFeltmigrering();

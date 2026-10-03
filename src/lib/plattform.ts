@@ -47,6 +47,7 @@ import { diskbruk } from "./systemhelse";
 import { AUTH_OPPBEVARING_DAGER } from "./hendelser";
 import { kreverHandling, type IDagGrunnlag, type SidenSist } from "./idag";
 import { erKundebruker, erKundensBruker, erPlattformbruker } from "./kundebrukere";
+import { KONTOADMIN_REGEL, erSisteKontoadmin } from "./tilgangsnivaer";
 
 export const supportStart = z.object({
   orgId: z.string().min(1),
@@ -412,6 +413,18 @@ export async function settAgentkonto(db: Db, brukerId: string, agent: boolean) {
   if (!bruker) throw ikkeFunnet("Bruker");
   if (erPlattformbruker(bruker.rolle)) {
     throw ugyldig("Plattformbrukere teller allerede ikke som kundens brukere");
+  }
+  // En agent teller ikke som kontoadmin (BL-185). Er brukeren den siste menneskelige
+  // kontoadminen i et lag, ville merkingen latt laget stå uten — avvises som i kundeappen.
+  // Sjekkes FØR skrivingen: plattformpanelet kjører uten transaksjon å rulle tilbake.
+  if (agent) {
+    const lag = await db
+      .select({ orgId: userOrgMemberships.orgId })
+      .from(userOrgMemberships)
+      .where(eq(userOrgMemberships.userId, brukerId));
+    for (const { orgId } of lag) {
+      if (await erSisteKontoadmin(db, orgId, brukerId)) throw ugyldig(KONTOADMIN_REGEL);
+    }
   }
   await db.update(users).set({ isAgent: agent }).where(eq(users.id, brukerId));
   return { id: brukerId, agent };

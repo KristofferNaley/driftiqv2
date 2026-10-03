@@ -1,0 +1,1869 @@
+[
+ {
+  "rute": "/ai/ask",
+  "metode": "POST",
+  "for": "lesing",
+  "rettighet": "ai.se"
+ },
+ {
+  "rute": "/ai/conversations/[samtaleId]",
+  "metode": "DELETE",
+  "for": "lesing",
+  "rettighet": "ai.se"
+ },
+ {
+  "rute": "/ai/conversations/[samtaleId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "ai.se"
+ },
+ {
+  "rute": "/ai/conversations",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "ai.se"
+ },
+ {
+  "rute": "/ai/oversikt",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "ai.se"
+ },
+ {
+  "rute": "/ai/usage",
+  "metode": "GET",
+  "for": "admin",
+  "rettighet": "ai.forbruk"
+ },
+ {
+  "rute": "/annual-events/[eventId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "arshjul.endre"
+ },
+ {
+  "rute": "/annual-events/[eventId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "arshjul.endre"
+ },
+ {
+  "rute": "/annual-events",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "arshjul.se"
+ },
+ {
+  "rute": "/annual-events",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "arshjul.endre"
+ },
+ {
+  "rute": "/arshjul/hjul",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "arshjul.se"
+ },
+ {
+  "rute": "/avvikskategorier",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "avvik.behandle"
+ },
+ {
+  "rute": "/banner/file",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "org.se"
+ },
+ {
+  "rute": "/banner",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "innstillinger.endre"
+ },
+ {
+  "rute": "/banner",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "innstillinger.endre"
+ },
+ {
+  "rute": "/brreg/styre",
+  "metode": "GET",
+  "for": "redigering",
+  "rettighet": "brukere.endre"
+ },
+ {
+  "rute": "/contracts/[contractId]/archive",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "kontrakter.endre"
+ },
+ {
+  "rute": "/contracts/[contractId]/archive",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "kontrakter.endre"
+ },
+ {
+  "rute": "/contracts/[contractId]/file",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "kontrakter.endre"
+ },
+ {
+  "rute": "/contracts/[contractId]/file",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "kontrakter.se"
+ },
+ {
+  "rute": "/contracts/[contractId]/file",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "kontrakter.endre"
+ },
+ {
+  "rute": "/contracts/[contractId]/prices/[entryId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "kontrakter.endre"
+ },
+ {
+  "rute": "/contracts/[contractId]/prices",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "kontrakter.endre"
+ },
+ {
+  "rute": "/contracts/[contractId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "kontrakter.endre"
+ },
+ {
+  "rute": "/contracts/[contractId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "kontrakter.se"
+ },
+ {
+  "rute": "/contracts/[contractId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "kontrakter.endre"
+ },
+ {
+  "rute": "/contracts",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "kontrakter.se"
+ },
+ {
+  "rute": "/contracts",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "kontrakter.endre"
+ },
+ {
+  "rute": "/dashboard/oppsett",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "org.se"
+ },
+ {
+  "rute": "/dashboard/oppsett",
+  "metode": "PUT",
+  "for": "lesing",
+  "rettighet": "org.egne"
+ },
+ {
+  "rute": "/dashboard",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "org.se"
+ },
+ {
+  "rute": "/deviations/[devId]/close",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "avvik.behandle"
+ },
+ {
+  "rute": "/deviations/[devId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "avvik.se"
+ },
+ {
+  "rute": "/deviations/[devId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "avvik.behandle"
+ },
+ {
+  "rute": "/deviations/[devId]/treatments",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "avvik.journal"
+ },
+ {
+  "rute": "/deviations/[devId]/vedlegg/[vedleggId]/fil",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "avvik.se"
+ },
+ {
+  "rute": "/deviations/[devId]/vedlegg/[vedleggId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "avvik.journal"
+ },
+ {
+  "rute": "/deviations/[devId]/vedlegg",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "avvik.journal"
+ },
+ {
+  "rute": "/deviations",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "avvik.se"
+ },
+ {
+  "rute": "/deviations",
+  "metode": "POST",
+  "for": "lesing",
+  "rettighet": "avvik.meld"
+ },
+ {
+  "rute": "/document-folders/[folderId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "dokumentarkiv.endre"
+ },
+ {
+  "rute": "/document-folders/[folderId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "dokumentarkiv.endre"
+ },
+ {
+  "rute": "/document-folders",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "dokumentarkiv.se"
+ },
+ {
+  "rute": "/document-folders",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "dokumentarkiv.endre"
+ },
+ {
+  "rute": "/documents/[docId]/file",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "dokumentarkiv.se"
+ },
+ {
+  "rute": "/documents/[docId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "dokumentarkiv.endre"
+ },
+ {
+  "rute": "/documents/[docId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "dokumentarkiv.se"
+ },
+ {
+  "rute": "/documents/[docId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "dokumentarkiv.endre"
+ },
+ {
+  "rute": "/documents/oversikt",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "dokumentarkiv.se"
+ },
+ {
+  "rute": "/documents",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "dokumentarkiv.se"
+ },
+ {
+  "rute": "/documents",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "dokumentarkiv.endre"
+ },
+ {
+  "rute": "/driftslogg/[entryId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "driftslogg.skriv"
+ },
+ {
+  "rute": "/driftslogg",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "driftslogg.se"
+ },
+ {
+  "rute": "/driftslogg",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "driftslogg.skriv"
+ },
+ {
+  "rute": "/easee/anlegg",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "parkering.administrer"
+ },
+ {
+  "rute": "/easee/chargers/[chargerId]/okter",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "parkering.se"
+ },
+ {
+  "rute": "/easee/chargers/[chargerId]",
+  "metode": "PATCH",
+  "for": "redigering",
+  "rettighet": "parkering.endre"
+ },
+ {
+  "rute": "/easee/lading",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "parkering.se"
+ },
+ {
+  "rute": "/easee/lading",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "parkering.endre"
+ },
+ {
+  "rute": "/easee/prisplaner/[planId]",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "parkering.administrer"
+ },
+ {
+  "rute": "/easee/prisplaner/[planId]",
+  "metode": "PUT",
+  "for": "admin",
+  "rettighet": "parkering.administrer"
+ },
+ {
+  "rute": "/easee/prisplaner",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "parkering.se"
+ },
+ {
+  "rute": "/easee/prisplaner",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "parkering.administrer"
+ },
+ {
+  "rute": "/easee/rapport/csv",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "parkering.se"
+ },
+ {
+  "rute": "/easee/rapport",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "parkering.se"
+ },
+ {
+  "rute": "/easee",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "parkering.administrer"
+ },
+ {
+  "rute": "/easee",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "parkering.se"
+ },
+ {
+  "rute": "/easee",
+  "metode": "PUT",
+  "for": "admin",
+  "rettighet": "parkering.administrer"
+ },
+ {
+  "rute": "/eksport",
+  "metode": "GET",
+  "for": "admin",
+  "rettighet": "innstillinger.se"
+ },
+ {
+  "rute": "/feilmelding",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "org.se"
+ },
+ {
+  "rute": "/feilmelding",
+  "metode": "POST",
+  "for": "lesing",
+  "rettighet": "org.egne"
+ },
+ {
+  "rute": "/hendelser",
+  "metode": "GET",
+  "for": "admin",
+  "rettighet": "innstillinger.se"
+ },
+ {
+  "rute": "/hms/actions/[actionId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/actions/[actionId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/actions",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/checklists/[checklistId]/items/[itemId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/checklists/[checklistId]/items/[itemId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/checklists/[checklistId]/items",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/checklists/[checklistId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/checklists/[checklistId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "internkontroll.se"
+ },
+ {
+  "rute": "/hms/checklists/[checklistId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/checklists",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "internkontroll.se"
+ },
+ {
+  "rute": "/hms/checklists",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/evaluations/[evalId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/evaluations/[evalId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/evaluations",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "internkontroll.se"
+ },
+ {
+  "rute": "/hms/evaluations",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/goals/[goalId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/goals/[goalId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "internkontroll.se"
+ },
+ {
+  "rute": "/hms/goals/[goalId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/goals/[goalId]/sign",
+  "metode": "DELETE",
+  "for": "lesing",
+  "rettighet": "internkontroll.signer"
+ },
+ {
+  "rute": "/hms/goals/[goalId]/sign",
+  "metode": "POST",
+  "for": "lesing",
+  "rettighet": "internkontroll.signer"
+ },
+ {
+  "rute": "/hms/goals/[goalId]/sub-goals/[subId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/goals/[goalId]/sub-goals",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/goals",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "internkontroll.se"
+ },
+ {
+  "rute": "/hms/goals",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/hazards/[hazardId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/hazards/[hazardId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/hazards",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "internkontroll.se"
+ },
+ {
+  "rute": "/hms/hazards",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/hazards/seed",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/maler",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "internkontroll.se"
+ },
+ {
+  "rute": "/hms/oversikt",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "internkontroll.se"
+ },
+ {
+  "rute": "/hms/responsibilities",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "internkontroll.se"
+ },
+ {
+  "rute": "/hms/responsibilities",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/risk-reviews/[reviewId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "internkontroll.se"
+ },
+ {
+  "rute": "/hms/risk-reviews",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "internkontroll.se"
+ },
+ {
+  "rute": "/hms/risk-reviews",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/rounds/[roundId]/complete",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/rounds/[roundId]/items/[itemId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/rounds/[roundId]/items/[itemId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/rounds/[roundId]/items",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/rounds/[roundId]/participants/[deltakerId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/rounds/[roundId]/participants",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/rounds/[roundId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/rounds/[roundId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "internkontroll.se"
+ },
+ {
+  "rute": "/hms/rounds",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "internkontroll.se"
+ },
+ {
+  "rute": "/hms/rounds",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre"
+ },
+ {
+  "rute": "/hms/status",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "internkontroll.se"
+ },
+ {
+  "rute": "/maintenance/elements/[elementId]/documents/[docId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "vedlikehold.endre"
+ },
+ {
+  "rute": "/maintenance/elements/[elementId]/documents",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "vedlikehold.endre"
+ },
+ {
+  "rute": "/maintenance/elements/[elementId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "vedlikehold.endre"
+ },
+ {
+  "rute": "/maintenance/elements/[elementId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "vedlikehold.se"
+ },
+ {
+  "rute": "/maintenance/elements/[elementId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "vedlikehold.endre"
+ },
+ {
+  "rute": "/maintenance/elements/[elementId]/services/[serviceId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "vedlikehold.endre"
+ },
+ {
+  "rute": "/maintenance/elements/[elementId]/services/[serviceId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "vedlikehold.endre"
+ },
+ {
+  "rute": "/maintenance/elements/[elementId]/services",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "vedlikehold.endre"
+ },
+ {
+  "rute": "/maintenance/elements",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "vedlikehold.se"
+ },
+ {
+  "rute": "/maintenance/elements",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "vedlikehold.endre"
+ },
+ {
+  "rute": "/maintenance/unit-works/[workId]/documents/[docId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "vedlikehold.endre"
+ },
+ {
+  "rute": "/maintenance/unit-works/[workId]/documents",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "vedlikehold.endre"
+ },
+ {
+  "rute": "/maintenance/unit-works/[workId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "vedlikehold.endre"
+ },
+ {
+  "rute": "/maintenance/unit-works/[workId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "vedlikehold.se"
+ },
+ {
+  "rute": "/maintenance/unit-works/[workId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "vedlikehold.endre"
+ },
+ {
+  "rute": "/maintenance/unit-works",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "vedlikehold.se"
+ },
+ {
+  "rute": "/maintenance/unit-works",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "vedlikehold.endre"
+ },
+ {
+  "rute": "/navtall",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "org.se"
+ },
+ {
+  "rute": "/okonomi/budsjett/[budgetId]/forslag",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/budsjett/[budgetId]/forslag",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/budsjett/[budgetId]/linjer/[lineId]",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/budsjett/[budgetId]/linjer/[lineId]",
+  "metode": "PUT",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/budsjett/[budgetId]/linjer",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/budsjett/[budgetId]",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/budsjett/[budgetId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/budsjett/[budgetId]",
+  "metode": "PUT",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/budsjett/[budgetId]/satser",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/budsjett/[budgetId]/vedtak",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/budsjett/[budgetId]/vedtak",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/budsjett",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/budsjett",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/eiere/[ownerId]",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/eiere/[ownerId]",
+  "metode": "PUT",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/eiere",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/eiere",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/enheter/[unitId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/enheter/[unitId]",
+  "metode": "PUT",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/fakturaer/[invoiceId]/avvis",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/fakturaer/[invoiceId]/betalt",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "okonomi.endre"
+ },
+ {
+  "rute": "/okonomi/fakturaer/[invoiceId]/fil",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "okonomi.endre"
+ },
+ {
+  "rute": "/okonomi/fakturaer/[invoiceId]/fil",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/fakturaer/[invoiceId]/fil",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "okonomi.endre"
+ },
+ {
+  "rute": "/okonomi/fakturaer/[invoiceId]/godkjenn",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/fakturaer/[invoiceId]/godkjenn",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/fakturaer/[invoiceId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "okonomi.endre"
+ },
+ {
+  "rute": "/okonomi/fakturaer/[invoiceId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/fakturaer/[invoiceId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "okonomi.endre"
+ },
+ {
+  "rute": "/okonomi/fakturaer",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/fakturaer",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "okonomi.endre"
+ },
+ {
+  "rute": "/okonomi/fiken/kjop",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/fiken/noekkel",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/fiken",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/fiken",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/fiken/start",
+  "metode": "GET",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/fiken/synk",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/kjoringer/[runId]/eksport",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/kjoringer/[runId]",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/kjoringer/[runId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/kjoringer",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/kjoringer",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/ladekjoringer/[runId]/eksport",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/ladekjoringer/[runId]",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/ladekjoringer/[runId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/ladekjoringer/[runId]",
+  "metode": "PATCH",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/ladekjoringer/[runId]/send",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/ladekjoringer",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/ladekjoringer",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/oversikt",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/regnskap",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/okonomi/satser/[unitId]",
+  "metode": "PUT",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/satser/rad/[rateId]",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "okonomi.administrer"
+ },
+ {
+  "rute": "/okonomi/satser",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "okonomi.se"
+ },
+ {
+  "rute": "/oppslagstavle/bir",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/bir",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "oppslagstavle.se"
+ },
+ {
+  "rute": "/oppslagstavle/bir",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/bir/sok",
+  "metode": "GET",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/bir/synk",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/blokker/[blokkId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/blokker/[blokkId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/blokker",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "oppslagstavle.se"
+ },
+ {
+  "rute": "/oppslagstavle/blokker",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/blokker/sok/holdeplass",
+  "metode": "GET",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/blokker/sok/sted",
+  "metode": "GET",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/hendelser/[hendelseId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/hendelser/[hendelseId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/hendelser",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "oppslagstavle.se"
+ },
+ {
+  "rute": "/oppslagstavle/hendelser",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/kontakter/[kontaktId]/bilde",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "oppslagstavle.administrer"
+ },
+ {
+  "rute": "/oppslagstavle/kontakter/[kontaktId]/bilde",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "oppslagstavle.se"
+ },
+ {
+  "rute": "/oppslagstavle/kontakter/[kontaktId]/bilde",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "oppslagstavle.administrer"
+ },
+ {
+  "rute": "/oppslagstavle/kontakter/[kontaktId]/flytt",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "oppslagstavle.administrer"
+ },
+ {
+  "rute": "/oppslagstavle/kontakter/[kontaktId]",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "oppslagstavle.administrer"
+ },
+ {
+  "rute": "/oppslagstavle/kontakter/[kontaktId]",
+  "metode": "PUT",
+  "for": "admin",
+  "rettighet": "oppslagstavle.administrer"
+ },
+ {
+  "rute": "/oppslagstavle/kontakter/kandidater",
+  "metode": "GET",
+  "for": "admin",
+  "rettighet": "oppslagstavle.administrer"
+ },
+ {
+  "rute": "/oppslagstavle/kontakter",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "oppslagstavle.se"
+ },
+ {
+  "rute": "/oppslagstavle/kontakter",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "oppslagstavle.administrer"
+ },
+ {
+  "rute": "/oppslagstavle/oppslag/[postId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/oppslag/[postId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/oppslag/[postId]/sider/[sideId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/oppslag/[postId]/sider/[sideId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/oppslag/[postId]/sider",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/oppslag/[postId]/sider",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/oppslag/kladd",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/oppslag/rekkefolge",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/oppslag",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "oppslagstavle.se"
+ },
+ {
+  "rute": "/oppslagstavle/oppslag",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "oppslagstavle.endre"
+ },
+ {
+  "rute": "/oppslagstavle/sider/[sideId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "oppslagstavle.se"
+ },
+ {
+  "rute": "/oppslagstavle/skjermer/[skjermId]/innhold",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "oppslagstavle.se"
+ },
+ {
+  "rute": "/oppslagstavle/skjermer/[skjermId]",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "oppslagstavle.administrer"
+ },
+ {
+  "rute": "/oppslagstavle/skjermer/[skjermId]",
+  "metode": "PUT",
+  "for": "admin",
+  "rettighet": "oppslagstavle.administrer"
+ },
+ {
+  "rute": "/oppslagstavle/skjermer",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "oppslagstavle.se"
+ },
+ {
+  "rute": "/oppslagstavle/skjermer",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "oppslagstavle.administrer"
+ },
+ {
+  "rute": "/oppslagstavle/utseende/logo",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "oppslagstavle.administrer"
+ },
+ {
+  "rute": "/oppslagstavle/utseende/logo",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "oppslagstavle.se"
+ },
+ {
+  "rute": "/oppslagstavle/utseende/logo",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "oppslagstavle.administrer"
+ },
+ {
+  "rute": "/oppslagstavle/utseende",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "oppslagstavle.se"
+ },
+ {
+  "rute": "/oppslagstavle/utseende",
+  "metode": "PUT",
+  "for": "admin",
+  "rettighet": "oppslagstavle.administrer"
+ },
+ {
+  "rute": "/parking/leases/[leaseId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "parkering.endre"
+ },
+ {
+  "rute": "/parking/leases",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "parkering.se"
+ },
+ {
+  "rute": "/parking/leases",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "parkering.endre"
+ },
+ {
+  "rute": "/parking/spots/[spotId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "parkering.endre"
+ },
+ {
+  "rute": "/parking/spots/[spotId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "parkering.endre"
+ },
+ {
+  "rute": "/parking/spots",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "parkering.se"
+ },
+ {
+  "rute": "/parking/spots",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "parkering.endre"
+ },
+ {
+  "rute": "/parking/spots/serie",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "parkering.endre"
+ },
+ {
+  "rute": "/parking/waitlist/[entryId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "parkering.endre"
+ },
+ {
+  "rute": "/parking/waitlist",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "parkering.se"
+ },
+ {
+  "rute": "/parking/waitlist",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "parkering.endre"
+ },
+ {
+  "rute": "/",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "org.se"
+ },
+ {
+  "rute": "/",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "internkontroll.endre",
+  "merknad": "Graderes i handleren: driftsfelt krever internkontroll.endre, kontofelt innstillinger.endre (som før: redigering/orgadmin)"
+ },
+ {
+  "rute": "/routines/[routineId]/ark",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "rutiner.se"
+ },
+ {
+  "rute": "/routines/[routineId]/publiser",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "rutiner.endre"
+ },
+ {
+  "rute": "/routines/[routineId]/review",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "rutiner.endre"
+ },
+ {
+  "rute": "/routines/[routineId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "rutiner.endre"
+ },
+ {
+  "rute": "/routines/[routineId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "rutiner.se"
+ },
+ {
+  "rute": "/routines/[routineId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "rutiner.endre"
+ },
+ {
+  "rute": "/routines",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "rutiner.se"
+ },
+ {
+  "rute": "/routines",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "rutiner.endre"
+ },
+ {
+  "rute": "/sok",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "org.se"
+ },
+ {
+  "rute": "/tasks/[taskId]/ark",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "oppgaver.se"
+ },
+ {
+  "rute": "/tasks/[taskId]/checklist",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "oppgaver.endre"
+ },
+ {
+  "rute": "/tasks/[taskId]/completions/[completionId]/bilder/[bildeId]/fil",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "oppgaver.se"
+ },
+ {
+  "rute": "/tasks/[taskId]/completions",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "oppgaver.kvitter_manuelt"
+ },
+ {
+  "rute": "/tasks/[taskId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "oppgaver.slett"
+ },
+ {
+  "rute": "/tasks/[taskId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "oppgaver.se"
+ },
+ {
+  "rute": "/tasks/[taskId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "oppgaver.endre"
+ },
+ {
+  "rute": "/tasks",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "oppgaver.se"
+ },
+ {
+  "rute": "/tasks",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "oppgaver.endre"
+ },
+ {
+  "rute": "/units/[unitId]/restore",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "innstillinger.endre"
+ },
+ {
+  "rute": "/units/[unitId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "innstillinger.endre"
+ },
+ {
+  "rute": "/units/[unitId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "innstillinger.endre"
+ },
+ {
+  "rute": "/units/adressesok",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "org.se"
+ },
+ {
+  "rute": "/units/import",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "innstillinger.endre"
+ },
+ {
+  "rute": "/units",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "org.se"
+ },
+ {
+  "rute": "/units",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "innstillinger.endre"
+ },
+ {
+  "rute": "/unloc/locks",
+  "metode": "GET",
+  "for": "redigering",
+  "rettighet": "leverandorer.endre"
+ },
+ {
+  "rute": "/unloc",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "leverandorer.administrer"
+ },
+ {
+  "rute": "/unloc",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "leverandorer.se"
+ },
+ {
+  "rute": "/unloc",
+  "metode": "PUT",
+  "for": "admin",
+  "rettighet": "leverandorer.administrer"
+ },
+ {
+  "rute": "/users/[brukerId]/oppsett-epost",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "brukere.endre"
+ },
+ {
+  "rute": "/users/[brukerId]",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "brukere.endre"
+ },
+ {
+  "rute": "/users/[brukerId]",
+  "metode": "PUT",
+  "for": "admin",
+  "rettighet": "brukere.endre"
+ },
+ {
+  "rute": "/users/[brukerId]/tofaktor",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "brukere.endre"
+ },
+ {
+  "rute": "/users/[brukerId]/varsler",
+  "metode": "GET",
+  "for": "admin",
+  "rettighet": "brukere.endre"
+ },
+ {
+  "rute": "/users/[brukerId]/varsler",
+  "metode": "PUT",
+  "for": "admin",
+  "rettighet": "brukere.endre"
+ },
+ {
+  "rute": "/users/meg/aktivitet",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "org.egne"
+ },
+ {
+  "rute": "/users/meg/varsler",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "org.egne"
+ },
+ {
+  "rute": "/users/meg/varsler",
+  "metode": "PUT",
+  "for": "lesing",
+  "rettighet": "org.egne"
+ },
+ {
+  "rute": "/users",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "org.se"
+ },
+ {
+  "rute": "/users",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "brukere.endre"
+ },
+ {
+  "rute": "/vendors/[vendorId]/access-items/[itemId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "leverandorer.endre"
+ },
+ {
+  "rute": "/vendors/[vendorId]/access-items/[itemId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "leverandorer.endre"
+ },
+ {
+  "rute": "/vendors/[vendorId]/access-items",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "leverandorer.endre"
+ },
+ {
+  "rute": "/vendors/[vendorId]/contacts/[contactId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "leverandorer.endre"
+ },
+ {
+  "rute": "/vendors/[vendorId]/contacts/[contactId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "leverandorer.endre"
+ },
+ {
+  "rute": "/vendors/[vendorId]/contacts",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "leverandorer.endre"
+ },
+ {
+  "rute": "/vendors/[vendorId]/notes/[noteId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "leverandorer.endre"
+ },
+ {
+  "rute": "/vendors/[vendorId]/notes",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "leverandorer.endre"
+ },
+ {
+  "rute": "/vendors/[vendorId]/qr-info",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "leverandorer.endre"
+ },
+ {
+  "rute": "/vendors/[vendorId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "leverandorer.endre"
+ },
+ {
+  "rute": "/vendors/[vendorId]",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "leverandorer.se"
+ },
+ {
+  "rute": "/vendors/[vendorId]",
+  "metode": "PUT",
+  "for": "redigering",
+  "rettighet": "leverandorer.endre"
+ },
+ {
+  "rute": "/vendors/[vendorId]/unloc-keys/[keyId]",
+  "metode": "DELETE",
+  "for": "redigering",
+  "rettighet": "leverandorer.endre"
+ },
+ {
+  "rute": "/vendors/[vendorId]/unloc-keys",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "leverandorer.se"
+ },
+ {
+  "rute": "/vendors/[vendorId]/unloc-keys",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "leverandorer.endre"
+ },
+ {
+  "rute": "/vendors",
+  "metode": "GET",
+  "for": "lesing",
+  "rettighet": "leverandorer.se"
+ },
+ {
+  "rute": "/vendors",
+  "metode": "POST",
+  "for": "redigering",
+  "rettighet": "leverandorer.endre"
+ },
+ {
+  "rute": "/webhooks/[webhookId]",
+  "metode": "DELETE",
+  "for": "admin",
+  "rettighet": "innstillinger.endre"
+ },
+ {
+  "rute": "/webhooks/[webhookId]",
+  "metode": "PUT",
+  "for": "admin",
+  "rettighet": "innstillinger.endre"
+ },
+ {
+  "rute": "/webhooks/[webhookId]/test",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "innstillinger.endre"
+ },
+ {
+  "rute": "/webhooks",
+  "metode": "GET",
+  "for": "admin",
+  "rettighet": "innstillinger.se"
+ },
+ {
+  "rute": "/webhooks",
+  "metode": "POST",
+  "for": "admin",
+  "rettighet": "innstillinger.endre"
+ }
+]

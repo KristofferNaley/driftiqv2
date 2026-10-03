@@ -1,5 +1,6 @@
 import { date, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { organizations } from "./organizations";
+import { sensitivKolonner } from "./sensitiv";
 import { users } from "./users";
 import { vendors } from "./vendors";
 
@@ -15,6 +16,8 @@ import { vendors } from "./vendors";
  */
 export const logEntries = pgTable("log_entries", {
   id: varchar("id").primaryKey(),
+  /** «Sensitiv sak» (BL-185) — se `sensitiv.ts`. */
+  ...sensitivKolonner(),
   orgId: varchar("org_id")
     .notNull()
     .references(() => organizations.id, { onDelete: "cascade" }),
