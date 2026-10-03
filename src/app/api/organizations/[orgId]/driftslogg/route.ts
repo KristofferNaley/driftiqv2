@@ -7,15 +7,11 @@ import { aktorFor } from "@/lib/aktor";
  * De manuelle notatene alene serveres ikke lenger her; dashbordets «Siste aktivitet» leser
  * dem direkte via `hentLogg` på serversiden.
  */
-export const GET = orgRute({
-  nivaa: "lesing",
-  modul: "driftslogg",
+export const GET = orgRute("driftslogg.se", {
   handler: ({ db, orgId }) => hentDriftsloggSamlet(db, orgId),
 });
 
-export const POST = orgRute({
-  nivaa: "redigering",
-  modul: "driftslogg",
+export const POST = orgRute("driftslogg.skriv", {
   // Forfatternavnet kopieres inn ved skriving — se kommentaren på `logEntries.createdBy`.
   handler: async ({ db, orgId, bruker, req }) =>
     opprettLogg(db, orgId, aktorFor(bruker), await lesKropp(req, loggInn)),

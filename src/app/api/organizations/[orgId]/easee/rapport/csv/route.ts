@@ -3,9 +3,7 @@ import { orgRute } from "@/lib/api";
 import { eksporterRapport, lesMaaned } from "@/lib/easeekobling";
 
 /** CSV av laderapporten — eksport logges i hendelsesloggen. */
-export const GET = orgRute({
-  nivaa: "lesing",
-  modul: "parkering",
+export const GET = orgRute("parkering.se", {
   handler: ({ db, orgId, bruker, req }) => {
     const { aar, maaned } = lesMaaned(req);
     return eksporterRapport(db, orgId, aar, maaned, aktorFor(bruker));

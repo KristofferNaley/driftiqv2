@@ -1,8 +1,8 @@
 /**
- * Tilgangsgatene — port av `require_org_access`, `require_org_admin`, `require_org_edit` og
- * `har_org_admin` i v1s `backend/app/auth.py`.
+ * Tilgangsgatene. Opprinnelig port av `require_org_access` m.fl. i v1s `backend/app/auth.py`;
+ * siden BL-185 er det én gate, `krevRettighet`, mot rettighetskartet i `rettigheter.ts`.
  *
- * **Hvert org-endepunkt må kalle en av disse som første linje.** RLS er nettet under, ikke
+ * **Hvert org-endepunkt går gjennom den** — `orgRute` tar rettigheten som første argument. RLS er nettet under, ikke
  * erstatningen: `withOrg()` setter konteksten til den org-en URL-en spør etter, men sier
  * ingenting om at brukeren har lov til å være der. Det er disse funksjonene som avgjør.
  *
@@ -22,6 +22,19 @@ import type { Db } from "../db/client";
 import { organizations } from "../db/schema/organizations";
 import { platformContracts, supportAccessLog } from "../db/schema/platform";
 import { erPlattformadminRolle } from "./nivaer";
+import { osloDato } from "./idag";
+import {
+  FRA_GAMMELT_NIVA,
+  MODUL_ETIKETT,
+  RETTIGHETER,
+  STANDARDNIVAER,
+  beregnTilgang,
+  supportTilgang,
+  tillater,
+  type EffektivTilgang,
+  type Rettighet,
+  type Rettighetsdef,
+} from "./rettigheter";
 import { userOrgMemberships, type User, type UserOrgMembership } from "../db/schema/users";
 
 /** Maks levetid for en support-sesjon. Etter dette må plattformadmin starte en ny med ny
@@ -31,9 +44,6 @@ export const SUPPORT_SESJON_MAKS_TIMER = 4;
 export const ABONNEMENT_UTLOPT_MELDING =
   "Abonnementet er utløpt. Ta kontakt med DriftIQ for å fortsette, " +
   "eller for innsyn i og sletting av dataene deres.";
-
-/** Nivåene som gir skrivetilgang i driftsmodulene. `visning` er bevisst utenfor. */
-export const REDIGERENDE_NIVAER = ["orgadmin", "redigering"] as const;
 
 /**
  * Avvist tilgang. Bærer HTTP-statusen med seg slik at rutelaget slipper å gjette — v1s
@@ -134,7 +144,8 @@ async function krevSupportSesjon(db: Db, orgId: string, bruker: User, handling: 
 }
 
 /**
- * Krever at brukeren er medlem av organisasjonen. Lesetilgang.
+ * Krever at brukeren er medlem av organisasjonen, og at abonnementet gjelder. Grunnmuren
+ * under `hentTilgang` — sier ingenting om hva brukeren får gjøre der.
  * Plattformadmin må ha aktiv support-sesjon.
  */
 export async function krevOrgTilgang(
@@ -159,55 +170,60 @@ export async function krevOrgTilgang(
   return m;
 }
 
-/** Krever `orgadmin`. Kontosidene: Brukere, Innstillinger, Fakturering. */
-export async function krevOrgAdmin(db: Db, orgId: string, bruker: User): Promise<void> {
-  if (erPlattformadmin(bruker)) {
-    await krevSupportSesjon(db, orgId, bruker, "administrere");
-    return;
-  }
+/**
+ * Hva brukeren faktisk har i organisasjonen: tilgangsnivå, så unntak, så sluttdato
+ * (`beregnTilgang` i rettigheter.ts). Kaster hvis brukeren ikke er medlem.
+ */
+export async function hentTilgang(db: Db, orgId: string, bruker: User): Promise<EffektivTilgang> {
+  const m = await krevOrgTilgang(db, orgId, bruker);
+  if (m === null) return supportTilgang();
 
-  const m = await medlemskap(db, orgId, bruker.id);
-  if (!m || m.role !== "orgadmin") {
+  const niva = STANDARDNIVAER.find((n) => n.nokkel === FRA_GAMMELT_NIVA[m.role])?.def;
+  const tilgang = niva ? beregnTilgang({ niva, iDag: osloDato(new Date()) }) : null;
+  if (!tilgang) throw new Tilgangsfeil(403, "Ingen tilgang til denne organisasjonen");
+  return tilgang;
+}
+
+/**
+ * Den ene gaten: kaster med norsk melding hvis tilgangen ikke gir rettigheten. `sak` er
+ * saken handlingen gjelder — er den sensitiv, kreves «Ser sensitive» i modulen.
+ *
+ * Meldingene er graderte med vilje: «kun lesetilgang» forteller brukeren hvorfor knappen
+ * ikke virker, og hvem de må spørre. Modulstatus røpes ikke her — se `orgRute`.
+ */
+export function krevRettighet(
+  tilgang: EffektivTilgang,
+  nokkel: Rettighet,
+  sak?: { sensitiv?: boolean | null },
+): void {
+  if (tillater(tilgang, nokkel, sak)) return;
+  const d: Rettighetsdef = RETTIGHETER[nokkel];
+  if (d.krav === "kontoadmin" || d.modul === null) {
     throw new Tilgangsfeil(403, "Krever administratortilgang til denne organisasjonen");
   }
-  if (await abonnementUtlopt(db, orgId)) {
-    throw new Tilgangsfeil(403, ABONNEMENT_UTLOPT_MELDING);
+  const navn = MODUL_ETIKETT[d.modul];
+  const t = tilgang.moduler[d.modul];
+  if (t.nivaa === "ingen") throw new Tilgangsfeil(403, `Du har ikke tilgang til ${navn}`);
+  if (t.nivaa === "lese" && d.krav === "redigere") {
+    throw new Tilgangsfeil(403, `Du har kun lesetilgang i ${navn}`);
   }
+  throw new Tilgangsfeil(403, `Du har ikke tilgang til sensitive saker i ${navn}`);
 }
 
-/**
- * Krever redigeringsrett i driftsmodulene (Leverandører, Kontrakter, Oppgaver,
- * Internkontroll, Vedlikeholdsplan, Parkering, Årshjul, Dokumentarkiv).
- *
- * Bredere enn `krevOrgAdmin`: både `orgadmin` og `redigering` slipper til her, mens
- * kontosidene krever `orgadmin`. Tittelen på medlemskapet styrer ingenting — det var en
- * heuristikk i v1 fram til 08.08.2026, og den var usynlig for kunden.
- */
-export async function krevOrgRedigering(db: Db, orgId: string, bruker: User): Promise<void> {
-  if (erPlattformadmin(bruker)) {
-    await krevSupportSesjon(db, orgId, bruker, "administrere");
-    return;
+/** Predikatvarianten: «har brukeren rettigheten?» uten å kaste. */
+export async function harRettighet(
+  db: Db,
+  orgId: string,
+  bruker: User,
+  nokkel: Rettighet,
+  sak?: { sensitiv?: boolean | null },
+): Promise<boolean> {
+  try {
+    return tillater(await hentTilgang(db, orgId, bruker), nokkel, sak);
+  } catch (e) {
+    if (e instanceof Tilgangsfeil) return false;
+    throw e;
   }
-
-  const m = await medlemskap(db, orgId, bruker.id);
-  if (!m) throw new Tilgangsfeil(403, "Ingen tilgang til denne organisasjonen");
-  if (!REDIGERENDE_NIVAER.includes(m.role as (typeof REDIGERENDE_NIVAER)[number])) {
-    throw new Tilgangsfeil(403, "Du har kun visningstilgang i denne organisasjonen");
-  }
-  if (await abonnementUtlopt(db, orgId)) {
-    throw new Tilgangsfeil(403, ABONNEMENT_UTLOPT_MELDING);
-  }
-}
-
-/**
- * Predikat-varianten av `krevOrgAdmin`, for steder som skal GRADERE hva som er lov i stedet
- * for bare å slippe gjennom eller stenge — f.eks. brukeroppretting, der både orgadmin og
- * redigering slipper til, men bare orgadmin kan dele ut orgadmin videre.
- */
-export async function harOrgAdmin(db: Db, orgId: string, bruker: User): Promise<boolean> {
-  if (erPlattformadmin(bruker)) return harAktivSupportSesjon(db, orgId, bruker.id);
-  const m = await medlemskap(db, orgId, bruker.id);
-  return m?.role === "orgadmin";
 }
 
 // ---------------------------------------------------------------------------------------

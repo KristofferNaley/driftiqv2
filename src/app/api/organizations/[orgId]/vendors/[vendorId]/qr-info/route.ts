@@ -5,15 +5,15 @@ import { qrInfoInn, sendQrInfo } from "@/lib/leverandorer";
 /**
  * Sender meldingen om QR-kvittering til leverandøren.
  *
- * `nivaa: "redigering"` — dette går UT av huset i lagets navn, og en visningsbruker skal kunne
- * lese alt uten å kunne sende e-post på styrets vegne.
+ * `leverandorer.endre` — dette går UT av huset i lagets navn, og en med Lese skal kunne lese
+ * alt uten å kunne sende e-post på styrets vegne. (Før BL-185 manglet ruta modulgaten og var
+ * åpen også for kunder uten Leverandører.)
  *
  * Selve sendingen skjer i `etterCommit`, ikke inne i handleren: e-posten er en sidevirkning av
  * loggføringen, og et nettverksavbrudd mot Resend skal ikke rulle tilbake notatet om at
  * meldingen ble sendt. Samme mønster som invitasjonen i `users/route.ts`.
  */
-export const POST = orgRute<{ vendorId: string }>({
-  nivaa: "redigering",
+export const POST = orgRute<{ vendorId: string }>("leverandorer.endre", {
   handler: async ({ db, orgId, bruker, params, req, etterCommit }) => {
     const klar = await sendQrInfo(
       db,

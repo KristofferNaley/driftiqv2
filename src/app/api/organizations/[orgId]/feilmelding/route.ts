@@ -4,8 +4,7 @@ import { plattformVarslingsadresser } from "@/lib/prismodell";
 import { sendNyFeilmelding } from "@/lib/epost";
 
 /** Kunden ser bare SINE saker. Gaten er her — tabellen har ingen RLS-policy. */
-export const GET = orgRute({
-  nivaa: "lesing",
+export const GET = orgRute("org.se", {
   handler: ({ db, orgId }) => hentEgneSaker(db, orgId),
 });
 
@@ -14,8 +13,7 @@ export const GET = orgRute({
  * redigeringsrett for å si «denne knappen gjør ingenting» ville filtrert bort nettopp de
  * som oftest ser feilene.
  */
-export const POST = orgRute({
-  nivaa: "lesing",
+export const POST = orgRute("org.egne", {
   handler: async ({ db, orgId, bruker, req, etterCommit }) => {
     const data = await lesKropp(req, feilmeldingInn);
     const sak = await meldFeil(

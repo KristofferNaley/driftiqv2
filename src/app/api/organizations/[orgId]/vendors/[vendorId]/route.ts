@@ -8,23 +8,17 @@ import {
 
 type P = { vendorId: string };
 
-export const GET = orgRute<P>({
-  nivaa: "lesing",
-  modul: "leverandorer",
+export const GET = orgRute<P>("leverandorer.se", {
   handler: ({ db, orgId, params }) => hentLeverandor(db, orgId, params.vendorId),
 });
 
-export const PUT = orgRute<P>({
-  nivaa: "redigering",
-  modul: "leverandorer",
+export const PUT = orgRute<P>("leverandorer.endre", {
   handler: async ({ db, orgId, params, req }) =>
     endreLeverandor(db, orgId, params.vendorId, await lesKropp(req, leverandorEndring)),
 });
 
 /** Blokkeres av aktive oppgaver og kontrakter — se kommentaren i lib/leverandorer.ts. */
-export const DELETE = orgRute<P>({
-  nivaa: "redigering",
-  modul: "leverandorer",
+export const DELETE = orgRute<P>("leverandorer.endre", {
   status: 204,
   handler: ({ db, orgId, params }) => slettLeverandor(db, orgId, params.vendorId),
 });

@@ -271,7 +271,8 @@ Fem steg, i denne rekkefølgen:
    Behold `.where(eq(x.orgId, orgId))` selv om RLS også ville stoppet det: to uavhengige
    lag som må svikte samtidig er hele poenget.
 3. **Ruter** under `src/app/api/organizations/[orgId]/<modul>/`, bygget med `orgRute()`.
-   Oppgi `nivaa` og `modul` — gatene kan ikke glemmes, de ligger i wrapperen.
+   Første argument er rettigheten (`orgRute("avvik.meld", { handler })`) fra
+   `src/lib/rettigheter.ts` — den gir både tilgangs- og modulgaten. Ny handling = ny nøkkel.
 4. **Nøkkelen** i `ALLE_MODULER` i `src/lib/moduler.ts` hvis modulen er ny.
 5. **Tester** i `tests/<modul>.test.ts`. RLS-dekningen testes automatisk av `rls.test.ts`.
 

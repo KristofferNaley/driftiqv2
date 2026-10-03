@@ -7,9 +7,7 @@ import { filSti } from "@/lib/lagring";
  * Serveres gjennom API-et, ikke som statisk lenke — tilgangen må gjennom de samme gatene.
  * `?inline` lar nettleseren vise fila i stedet for å laste ned — det dokumentviseren bruker.
  */
-export const GET = orgRute<{ docId: string }>({
-  nivaa: "lesing",
-  modul: "dokumentarkiv",
+export const GET = orgRute<{ docId: string }>("dokumentarkiv.se", {
   handler: async ({ db, orgId, params, req }) => {
     const dok = await hentDokument(db, orgId, params.docId);
     try {

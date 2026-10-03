@@ -4,16 +4,12 @@ import { adgangInn, endreAdgang, slettAdgang } from "@/lib/leverandorer";
 
 type P = { vendorId: string; itemId: string };
 
-export const PUT = orgRute<P>({
-  nivaa: "redigering",
-  modul: "leverandorer",
+export const PUT = orgRute<P>("leverandorer.endre", {
   handler: async ({ db, orgId, bruker, params, req }) =>
     endreAdgang(db, orgId, params.vendorId, params.itemId, await lesKropp(req, adgangInn.partial()), aktorFor(bruker)),
 });
 
-export const DELETE = orgRute<P>({
-  nivaa: "redigering",
-  modul: "leverandorer",
+export const DELETE = orgRute<P>("leverandorer.endre", {
   status: 204,
   handler: ({ db, orgId, bruker, params }) => slettAdgang(db, orgId, params.vendorId, params.itemId, aktorFor(bruker)),
 });

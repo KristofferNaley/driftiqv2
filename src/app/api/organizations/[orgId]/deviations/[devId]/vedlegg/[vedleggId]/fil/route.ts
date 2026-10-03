@@ -11,9 +11,7 @@ import { filSti } from "@/lib/lagring";
  * Uten den kunne et avviksbilde bare lastes ned: å se etter om det faktisk var lekkasjen som
  * ble utbedret krevde en tur innom nedlastingsmappa.
  */
-export const GET = orgRute<{ devId: string; vedleggId: string }>({
-  nivaa: "lesing",
-  modul: "avvik",
+export const GET = orgRute<{ devId: string; vedleggId: string }>("avvik.se", {
   handler: async ({ db, orgId, params, req }) => {
     const rader = await db
       .select()

@@ -1,8 +1,7 @@
 import { ApiFeil, orgRute } from "@/lib/api";
 import { lastOppArbeidsdok } from "@/lib/vedlikehold";
 
-export const POST = orgRute<{ workId: string }>({
-  nivaa: "redigering", modul: "vedlikehold",
+export const POST = orgRute<{ workId: string }>("vedlikehold.endre", {
   handler: async ({ db, orgId, params, bruker, req }) => {
     const form = await req.formData();
     const fil = form.get("file");

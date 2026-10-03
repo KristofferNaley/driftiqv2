@@ -190,9 +190,10 @@ Regler:
 - **Maks 4 timer** (`SUPPORT_SESJON_MAKS_TIMER` i `tilgang.ts`). Deretter utløper sesjonen
   av seg selv, og du må starte en ny med ny begrunnelse. Det er ingen forlengelse.
 - Hver start er en ny rad, også om du allerede har en aktiv — to ærend er to innsyn.
-- Uten aktiv sesjon har plattformadmin **ingen** tilgang til kundens data: `krevOrgTilgang`,
-  `krevOrgRedigering` og `krevOrgAdmin` sjekker rollen først og krever sesjon uansett
-  medlemskap. Med sesjon har du full orgadmin-tilgang, også når kundens abonnement er utløpt.
+- Uten aktiv sesjon har plattformadmin **ingen** tilgang til kundens data: `hentTilgang`
+  (via `krevOrgTilgang`) sjekker rollen først og krever sesjon uansett medlemskap. Med
+  sesjon har du full Kontoadmin-tilgang (`supportTilgang()`), også når kundens abonnement er
+  utløpt — men **ikke sensitive saker** (`SUPPORT_SER_SENSITIVE` i `rettigheter.ts`, BL-185).
 - **Orgen må ligge i orgvelgeren din.** Orgvelgeren viser bare orger du har et *medlemskap*
   i (`user_org_memberships`) og som er aktive. Sesjonen alene gir ikke orgen en plass i
   velgeren. De migrerte kundene har plattformadmin-medlemskap fra v1 («supportinnganger»).

@@ -4,9 +4,7 @@ import { aktorFor } from "@/lib/aktor";
 import { APP_URL } from "@/lib/urler";
 import { varsleWebhooks } from "@/lib/webhooks";
 
-export const POST = orgRute<{ taskId: string }>({
-  nivaa: "redigering",
-  modul: "tasks",
+export const POST = orgRute<{ taskId: string }>("oppgaver.kvitter_manuelt", {
   handler: async ({ db, orgId, params, bruker, req, etterCommit }) => {
     // Hentes for webhook-meldingen FØR registreringen — den validerer samtidig at oppgaven
     // finnes i org-en, samme oppslag registrerUtkvittering selv gjør.

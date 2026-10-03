@@ -13,9 +13,7 @@ import { filSti } from "@/lib/lagring";
  * `?inline` lar nettleseren vise bildet i stedet for å laste det ned, som i dokumentarkivet
  * og på avviksvedlegg.
  */
-export const GET = orgRute<{ taskId: string; completionId: string; bildeId: string }>({
-  nivaa: "lesing",
-  modul: "tasks",
+export const GET = orgRute<{ taskId: string; completionId: string; bildeId: string }>("oppgaver.se", {
   handler: async ({ db, orgId, params, req }) => {
     // Joinen mot `completions` er ikke pynt: uten den kunne en bilde-id fra EN ANNEN oppgave
     // i samme org leses gjennom denne oppgavens URL. `org_id` alene stopper ikke det.

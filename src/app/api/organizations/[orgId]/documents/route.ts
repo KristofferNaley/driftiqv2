@@ -3,9 +3,7 @@ import { ApiFeil, orgRute } from "@/lib/api";
 import { dokumentInn, hentDokumenter, lastOppDokument } from "@/lib/dokumenter";
 import { uttrekkForDokument } from "@/lib/tekstuttrekk";
 
-export const GET = orgRute({
-  nivaa: "lesing",
-  modul: "dokumentarkiv",
+export const GET = orgRute("dokumentarkiv.se", {
   handler: ({ db, orgId, req }) =>
     hentDokumenter(db, orgId, new URL(req.url).searchParams.get("mappe") ?? undefined),
 });
@@ -14,9 +12,7 @@ export const GET = orgRute({
  * Fil og metadata i samme forespørsel — multipart. Metadatafeltene kommer som strenger
  * fra skjemaet, så `aiReadable` må tolkes eksplisitt: en `FormData`-verdi er aldri boolsk.
  */
-export const POST = orgRute({
-  nivaa: "redigering",
-  modul: "dokumentarkiv",
+export const POST = orgRute("dokumentarkiv.endre", {
   handler: async ({ db, orgId, bruker, req, etterCommit }) => {
     const form = await req.formData();
     const fil = form.get("file");

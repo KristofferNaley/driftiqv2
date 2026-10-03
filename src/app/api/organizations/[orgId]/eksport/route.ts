@@ -11,8 +11,7 @@ import { loggHendelse } from "@/lib/hendelser";
  * Eneste LESING som havner i hendelsesloggen: et fullt uttak av kundens data er
  * revisjonsverdig i seg selv. Se `lib/hendelser.ts`.
  */
-export const GET = orgRute({
-  nivaa: "admin",
+export const GET = orgRute("innstillinger.se", {
   handler: async ({ db, orgId, bruker }) => {
     await loggHendelse(db, orgId, aktorFor(bruker), {
       modul: "org",

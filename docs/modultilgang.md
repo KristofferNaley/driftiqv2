@@ -1,6 +1,11 @@
 # Modultilgang per bruker — designnotat
 
-*Utkast 20.09.2026. Idéstadiet — ingenting her er bygget. Henger sammen med
+> **Erstattet av BL-185 (03.10.2026).** Tilgangen bygges nå som navngitte rettigheter i
+> `src/lib/rettigheter.ts` + tilgangsnivåer med unntak per modul — se
+> `docs/beslutninger.md` 03.10.2026. Lekkasjeflatene og fallgruvene under gjelder fortsatt
+> og er sjekklisten for arbeidet; datamodellen her (JSON på medlemskapet) er forkastet.
+
+*Utkast 20.09.2026. Henger sammen med
 `docs/mobilapp.md` (appens funksjonsutvalg er et forvalg av dette) og
 `docs/leverandorportal.md` (en grant har «omfang» — samme begrep).*
 

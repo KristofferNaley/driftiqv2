@@ -9,8 +9,7 @@ type P = { brukerId: string };
  * Kun DELETE, med vilje: en kontoadmin kan fjerne sperren så brukeren setter den opp på
  * nytt selv, men aldri sette den opp for dem. Se resettTofaktor i lib/brukere.ts.
  */
-export const DELETE = orgRute<P>({
-  nivaa: "admin",
+export const DELETE = orgRute<P>("brukere.endre", {
   status: 204,
   handler: ({ db, orgId, bruker, params }) => resettTofaktor(db, orgId, params.brukerId, aktorFor(bruker)),
 });

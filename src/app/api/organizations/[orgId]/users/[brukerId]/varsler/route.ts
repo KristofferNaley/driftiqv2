@@ -10,13 +10,11 @@ type P = { brukerId: string };
  * ellers måtte et styremedlem be admin om hjelp for å skru av en e-post de ikke vil ha.
  * Den statiske ruta `meg` vinner over dette dynamiske segmentet i Next.
  */
-export const GET = orgRute<P>({
-  nivaa: "admin",
+export const GET = orgRute<P>("brukere.endre", {
   handler: ({ db, orgId, params }) => hentVarsler(db, orgId, params.brukerId),
 });
 
-export const PUT = orgRute<P>({
-  nivaa: "admin",
+export const PUT = orgRute<P>("brukere.endre", {
   handler: async ({ db, orgId, params, req }) =>
     settVarsler(db, orgId, params.brukerId, (await lesKropp(req, varselOppdatering)).prefs),
 });

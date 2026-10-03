@@ -136,7 +136,7 @@ export class KryssendeOrgKontekst extends Error {
  * skal fortsatt stå. To uavhengige lag som må svikte samtidig er hele poenget.
  *
  * Org-id-en her er *ikke* verifisert — den er bare den forespørselen gjelder. Autorisasjon
- * gjøres av tilgangsgatene (`krevOrgTilgang` o.l.). Å sette konteksten til en org man ikke har
+ * gjøres av tilgangsgaten (`krevRettighet` via `orgRute`). Å sette konteksten til en org man ikke har
  * tilgang til gir ingenting: forespørselen avvises uansett.
  *
  * Kall inni et kall med samme org gjenbruker den ytre transaksjonen. Med en *annen* org kastes

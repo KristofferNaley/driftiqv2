@@ -6,8 +6,7 @@ import { hentHendelser } from "@/lib/hendelser";
  * linje med brukerlista, og strengt med vilje — loggen viser tilgangsendringer og slettinger
  * på tvers av alle modulene.
  */
-export const GET = orgRute({
-  nivaa: "admin",
+export const GET = orgRute("innstillinger.se", {
   handler: ({ db, orgId, req }) => {
     const sok = new URL(req.url).searchParams;
     return hentHendelser(db, orgId, {

@@ -11,9 +11,7 @@ import { varsleWebhooks } from "@/lib/webhooks";
  * kommet ut av takt: du sletter et avvik, lista oppdateres, men KPI-ene står igjen på gamle
  * tall til neste henting.
  */
-export const GET = orgRute({
-  nivaa: "lesing",
-  modul: "avvik",
+export const GET = orgRute("avvik.se", {
   handler: async ({ db, orgId, bruker, req }) => {
     const q = Object.fromEntries(new URL(req.url).searchParams);
     const sok = avvikSok.parse(q);
@@ -30,9 +28,7 @@ export const GET = orgRute({
  * `lesing`, ikke `redigering`: å MELDE et avvik skal alle med tilgang kunne gjøre — også
  * `visning`. Det er hele poenget med at nivået heter «visning» og ikke «lesetilgang».
  */
-export const POST = orgRute({
-  nivaa: "lesing",
-  modul: "avvik",
+export const POST = orgRute("avvik.meld", {
   handler: async ({ db, orgId, bruker, req, etterCommit }) => {
     const ny = await opprettAvvik(db, orgId, aktorFor(bruker), await lesKropp(req, avvikInn));
     etterCommit(() =>

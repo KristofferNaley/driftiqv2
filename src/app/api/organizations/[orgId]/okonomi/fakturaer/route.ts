@@ -2,9 +2,7 @@ import { aktorFor } from "@/lib/aktor";
 import { lesKropp, orgRute } from "@/lib/api";
 import { fakturaInn, hentFakturaer, registrerFaktura } from "@/lib/okonomi";
 
-export const GET = orgRute({
-  nivaa: "lesing",
-  modul: "okonomi",
+export const GET = orgRute("okonomi.se", {
   handler: ({ db, orgId, req }) => {
     const q = new URL(req.url).searchParams;
     const aar = Number(q.get("aar"));
@@ -16,9 +14,7 @@ export const GET = orgRute({
 });
 
 /** Registrering krever `redigering` — beslutningen (godkjenn/avvis) krever `admin`. */
-export const POST = orgRute({
-  nivaa: "redigering",
-  modul: "okonomi",
+export const POST = orgRute("okonomi.endre", {
   handler: async ({ db, orgId, bruker, req }) =>
     registrerFaktura(db, orgId, aktorFor(bruker), await lesKropp(req, fakturaInn)),
 });

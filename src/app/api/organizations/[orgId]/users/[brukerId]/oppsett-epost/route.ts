@@ -12,8 +12,7 @@ type P = { brukerId: string };
  * Brukeren må være medlem av DENNE org-en — uten den sjekken kunne en kontoadmin utløse
  * e-post til hvilken som helst bruker i hele plattformen ved å gjette en id.
  */
-export const POST = orgRute<P>({
-  nivaa: "admin",
+export const POST = orgRute<P>("brukere.endre", {
   handler: async ({ db, orgId, params, etterCommit }) => {
     const rader = await db
       .select({ epost: users.email })

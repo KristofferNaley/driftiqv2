@@ -12,8 +12,7 @@ import { hentOppgaver } from "@/lib/oppgaver";
  * Forsinkelsen regnes med `erForsinket` via `hentOppgaver` — samme regel som lista, siden og
  * varselsjobben. Et merke som sier «6» mens lista viser 7 er verre enn ingen merke.
  */
-export const GET = orgRute({
-  nivaa: "lesing",
+export const GET = orgRute("org.se", {
   handler: async ({ db, orgId }) => {
     const [oppgaver, avvik] = await Promise.all([
       hentOppgaver(db, orgId),

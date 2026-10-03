@@ -6,14 +6,10 @@
 import { lesKropp, orgRute } from "@/lib/api";
 import { hentPlasser, opprettPlass, plassInn } from "@/lib/parkering";
 
-export const GET = orgRute({
-  nivaa: "lesing",
-  modul: "parkering",
+export const GET = orgRute("parkering.se", {
   handler: ({ db, orgId }) => hentPlasser(db, orgId),
 });
 
-export const POST = orgRute({
-  nivaa: "redigering",
-  modul: "parkering",
+export const POST = orgRute("parkering.endre", {
   handler: async ({ db, orgId, req }) => opprettPlass(db, orgId, await lesKropp(req, plassInn)),
 });

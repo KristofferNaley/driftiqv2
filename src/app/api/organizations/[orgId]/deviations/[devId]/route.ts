@@ -4,15 +4,11 @@ import { aktorFor } from "@/lib/aktor";
 
 type P = { devId: string };
 
-export const GET = orgRute<P>({
-  nivaa: "lesing",
-  modul: "avvik",
+export const GET = orgRute<P>("avvik.se", {
   handler: ({ db, orgId, params }) => hentEttAvvik(db, orgId, params.devId),
 });
 
-export const PUT = orgRute<P>({
-  nivaa: "redigering",
-  modul: "avvik",
+export const PUT = orgRute<P>("avvik.behandle", {
   handler: async ({ db, orgId, params, bruker, req }) =>
     endreAvvik(db, orgId, params.devId, aktorFor(bruker), await lesKropp(req, avvikEndring)),
 });

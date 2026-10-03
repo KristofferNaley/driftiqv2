@@ -20,9 +20,7 @@ import { kjorVerktoy } from "@/lib/ai-verktoy";
  * sendes som argument til hvert verktøykall. Modellen kan ikke påvirke den — se
  * sikkerhetsnotatet i lib/ai-verktoy.ts.
  */
-export const POST = orgRute({
-  nivaa: "lesing",
-  modul: "ai_radgiver",
+export const POST = orgRute("ai.se", {
   handler: async ({ db, orgId, bruker, req }) => {
     const nokkel = process.env.ANTHROPIC_API_KEY;
     if (!nokkel) throw new ApiFeil(503, "AI-rådgiveren er ikke konfigurert.");

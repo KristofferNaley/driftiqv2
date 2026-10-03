@@ -7,8 +7,7 @@ import { contentTypeForFilnavn, filSti } from "@/lib/lagring";
  * Selve bannerbildet. Serveres gjennom API-et som resten av filene — tilgangen går gjennom
  * samme gate, og `inline` fordi eneste bruk er en <img> på dashbordet og i innstillingene.
  */
-export const GET = orgRute({
-  nivaa: "lesing",
+export const GET = orgRute("org.se", {
   handler: async ({ db, orgId }) => {
     const org = await hentOrg(db, orgId);
     if (!org.bannerFileName) throw new ApiFeil(404, "Ingen banner lastet opp");

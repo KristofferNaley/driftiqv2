@@ -6,9 +6,7 @@ import { aktorFor } from "@/lib/aktor";
  * `redigering`, ikke `lesing`: å MELDE et avvik skal alle kunne, men å legge dokumentasjon
  * til en pågående sak er å endre den. Visningsbrukere melder — de behandler ikke.
  */
-export const POST = orgRute<{ devId: string }>({
-  nivaa: "redigering",
-  modul: "avvik",
+export const POST = orgRute<{ devId: string }>("avvik.journal", {
   handler: async ({ db, orgId, bruker, params, req }) => {
     const skjema = await req.formData();
     const fil = skjema.get("fil");

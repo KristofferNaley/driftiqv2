@@ -7,9 +7,7 @@ import { callbackUrl } from "@/lib/fikenurl";
  * `req.url` — bak proxyen er `req.url` den interne adressen, og Fiken ville sendt brukeren
  * tilbake til feil vert.
  */
-export const GET = orgRute({
-  nivaa: "admin",
-  modul: "okonomi",
+export const GET = orgRute("okonomi.administrer", {
   handler: async ({ orgId, req }) => {
     const url = startOAuth(orgId, callbackUrl(req));
     return Response.redirect(url, 302);

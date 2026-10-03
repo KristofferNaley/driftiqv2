@@ -6,21 +6,15 @@ import { hentKobling, kobleFra, kobleTil, koblingInn } from "@/lib/easeekobling"
  * Easee-koblingen (docs/easee.md). Status uten hemmeligheter kan alle med modulen lese.
  * Å koble til og fra er kontoadmin: innloggingen gir innsyn i kundens ladeanlegg.
  */
-export const GET = orgRute({
-  nivaa: "lesing",
-  modul: "parkering",
+export const GET = orgRute("parkering.se", {
   handler: ({ db, orgId }) => hentKobling(db, orgId),
 });
 
-export const PUT = orgRute({
-  nivaa: "admin",
-  modul: "parkering",
+export const PUT = orgRute("parkering.administrer", {
   handler: async ({ db, orgId, bruker, req }) => kobleTil(db, orgId, aktorFor(bruker), await lesKropp(req, koblingInn)),
 });
 
-export const DELETE = orgRute({
-  nivaa: "admin",
-  modul: "parkering",
+export const DELETE = orgRute("parkering.administrer", {
   status: 204,
   handler: ({ db, orgId, bruker }) => kobleFra(db, orgId, aktorFor(bruker)),
 });

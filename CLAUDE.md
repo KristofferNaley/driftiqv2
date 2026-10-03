@@ -14,7 +14,7 @@ se «Auth»).
 ## Språk
 
 Alt er **norsk**: UI-tekst, `detail`-meldinger fra API-et, commit-meldinger, kommentarer —
-og i v2 også kodeidentifikatorer (`orgRute`, `krevOrgAdmin`, `hentOppgaver`, `lib/avvik.ts`).
+og i v2 også kodeidentifikatorer (`orgRute`, `krevRettighet`, `hentOppgaver`, `lib/avvik.ts`).
 Unntaket er databasen: tabell- og kolonnenavn er engelske (`tasks`, `org_id`) fordi
 migreringen fra v1 kopierer 1:1. Følg mønsteret i filen du er i.
 
@@ -137,11 +137,18 @@ migrasjoner → `settOpp()` → `verifiserRoller()` er ikke valgfri. Migrasjoner
 ### API-ruter
 
 Ingen rutehandler skrives for hånd — en `route.ts` er 3–6 linjer med
-`orgRute({ nivaa, modul, handler })` fra `src/lib/api.ts`. Wrapperen gjør sesjon →
-`withOrg` → nivågate → modulgate → handler, så gatene kan ikke glemmes. Men:
+`orgRute("<rettighet>", { handler })` fra `src/lib/api.ts`. Wrapperen gjør sesjon →
+`withOrg` → rettighetsgate → modulgate → handler, så gatene kan ikke glemmes. Men:
 
-- **`modul` er valgfri i typen.** En ny modulrute kompilerer fint uten — og er da åpen for
-  kunder som ikke har modulen. Bare org-metadata/brukerliste skal utelate den.
+- **Rettigheten er påkrevd og er en literal-union** fra `RETTIGHETER` i
+  `src/lib/rettigheter.ts` (importfri) — modulgaten utledes av rettighetens modul.
+  `tests/rettigheter.test.ts` går gjennom hver `route.ts` og feiler på handler uten
+  rettighet, ukjent nøkkel eller ny rute utenom wrapperen som ikke står i `UTENOM_WRAPPER`
+  med grunn. Før BL-185 (03.10.2026) var `modul` valgfri, og `vendors/[id]/qr-info` var
+  åpen for kunder uten Leverandører. Ny handling = ny nøkkel i kartet, med klartekst-etikett
+  (Brukere-modalen viser den) — ikke en ny bryter i UI.
+- Handlere som graderer innenfor én rute (felt som krever mer enn resten) bruker
+  `krevRettighet(tilgang, …)` med `tilgang` fra konteksten — mønster: `PUT organizations/[orgId]`.
 - Modulsjekken kjører **etter** tilgangsgaten med vilje (403-meldingen skal ikke røpe
   modulstatus til utenforstående). Ikke bytt om.
 - Feilformat er alltid `{ "detail": "<norsk melding>" }` — kast `ApiFeil(status, melding)`
@@ -166,8 +173,12 @@ Ingen rutehandler skrives for hånd — en `route.ts` er 3–6 linjer med
 - Rolleverdien i databasen heter fortsatt **`superadmin`**; ordet i UI og kode er
   «plattformadmin». Ingen nye strengsammenligninger — bruk `erPlattformadmin()` fra
   `src/lib/nivaer.ts`.
-- Nivåverdiene er `orgadmin`/`redigering`/`visning`; «Kontoadmin» er bare etikett
-  (`NIVA_ETIKETT`). Medlemskapets *tittel* styrer ingenting.
+- **Én gate:** `krevRettighet(tilgang, nøkkel, sak?)` i `src/lib/tilgang.ts`, på effektiv
+  tilgang fra `hentTilgang` (tilgangsnivå → unntak → sluttdato, ren utregning i
+  `beregnTilgang` i `rettigheter.ts`). Krav er `medlem`/`lese`/`redigere`/`kontoadmin`;
+  handlinger som krevde Kontoadmin før BL-185 (godkjenne fakturaer, skjermoppsett,
+  integrasjoner) har krav `kontoadmin` også inne i driftsmodulene — ellers hadde Styremedlem
+  fått mer enn Redigering hadde. Medlemskapets *tittel* styrer ingenting.
 - **«Kundens brukere» er én regel:** `erKundebruker`/`erKundensBruker` i
   `src/lib/kundebrukere.ts` — uten plattformrollene og uten agentkontoer (`users.is_agent`,
   satt i panelets Tilgang-fane). Onboarding, «sist aktiv», innlogginger og kundehelse skal

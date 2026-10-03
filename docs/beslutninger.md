@@ -9,6 +9,29 @@ Beslutninger fra før denne fila (28.09.2026) står der de ble tatt: `README.md`
 
 ---
 
+## 03.10.2026 — Tilgang: navngitte rettigheter i koden, Ingen/Lese/Redigere i UI (BL-185)
+
+**Hva:** Hver org-rute oppgir én rettighet (`orgRute("oppgaver.kvitter_manuelt", …)`) fra
+et sentralt, importfritt kart (`lib/rettigheter.ts`). Rettighetene pakkes i tre nivåer per
+modul (Ingen/Lese/Redigere), og et *tilgangsnivå* er et navngitt sett av dem. Styret ser
+bare nivåene. Én gate, `krevRettighet`, regner fra effektiv tilgang (nivå → unntak →
+sluttdato). Handlinger som krevde Kontoadmin i dag, fikk kravet `kontoadmin` også inne i
+driftsmoduler.
+
+**Hvorfor:** Per-modul-tilgang trengte et sted der «hva gir Lese i Avvik» står én gang og
+kan vises i klartekst. Rettigheten på ruta gjør også modulgaten påkrevd — før var `modul`
+valgfri, og én rute var åpen uten modulen.
+
+**Alternativer:**
+- *Beholde `{ nivaa, modul }` på ruta og regne nivå per modul* (`docs/modultilgang.md`,
+  20.09). Forkastet: kan ikke uttrykke «Lese kan melde avvik» eller «Redigere i Økonomi gir
+  ikke godkjenning» uten unntak spredt i rutene.
+- *Brytere per rettighet i UI.* Forkastet: 100+ valg, lett å feilkonfigurere, og hver ny
+  rute krever en beslutning hos hver kunde.
+- *La Redigere i Økonomi/Oppslagstavle/Parkering gi alt i modulen.* Forkastet: migreringen
+  Redigering → Styremedlem ville da gitt godkjenning av fakturaer og skjermoppsett til
+  brukere som ikke hadde det.
+
 ## 01.10.2026 — Statistikk: egne SVG-grafer, demofilter i SQL, indekser i håndskrevet migrasjon (BL-182)
 
 **Hva:** Grafene på Statistikk er fire små SVG-komponenter (`statistikk/grafer.tsx`), ikke et

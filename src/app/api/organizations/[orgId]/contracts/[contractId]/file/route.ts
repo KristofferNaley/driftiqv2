@@ -11,9 +11,7 @@ type P = { contractId: string };
  * som resten av modulen — en direkte URL ville vært lesbar for hvem som helst som fikk tak
  * i den. Innloggingen sitter i cookien, så en `<iframe>` mot ruta virker uten videre.
  */
-export const GET = orgRute<P>({
-  nivaa: "lesing",
-  modul: "kontrakter",
+export const GET = orgRute<P>("kontrakter.se", {
   handler: async ({ db, orgId, params, req }) => {
     const kontrakt = await hentKontrakt(db, orgId, params.contractId);
     if (!kontrakt.fileName) throw new ApiFeil(404, "Ingen fil lastet opp");
@@ -35,9 +33,7 @@ export const GET = orgRute<P>({
   },
 });
 
-export const POST = orgRute<P>({
-  nivaa: "redigering",
-  modul: "kontrakter",
+export const POST = orgRute<P>("kontrakter.endre", {
   handler: async ({ db, orgId, params, req }) => {
     const form = await req.formData();
     const fil = form.get("file");
@@ -46,8 +42,6 @@ export const POST = orgRute<P>({
   },
 });
 
-export const DELETE = orgRute<P>({
-  nivaa: "redigering",
-  modul: "kontrakter",
+export const DELETE = orgRute<P>("kontrakter.endre", {
   handler: ({ db, orgId, params }) => slettDokument(db, orgId, params.contractId),
 });

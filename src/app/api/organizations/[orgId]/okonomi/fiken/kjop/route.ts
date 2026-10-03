@@ -2,9 +2,7 @@ import { orgRute } from "@/lib/api";
 import { hentKjopLokalt, kjopForLeverandor } from "@/lib/fikenkobling";
 
 /** Speilede kjøp — aldri et sanntidskall mot Fiken fra en side. `?vendorId=` gir leverandørkortets utvalg. */
-export const GET = orgRute({
-  nivaa: "lesing",
-  modul: "okonomi",
+export const GET = orgRute("okonomi.se", {
   handler: ({ db, orgId, req }) => {
     const q = new URL(req.url).searchParams;
     const vendorId = q.get("vendorId");

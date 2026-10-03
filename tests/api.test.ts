@@ -128,7 +128,7 @@ describe("orgRute", () => {
 
     const skriv = await nyPlass(foresporsel(cookie, { number: "1" }), ctx(org));
     expect(skriv.status).toBe(403);
-    expect((await skriv.json()).detail).toMatch(/kun visningstilgang/i);
+    expect((await skriv.json()).detail).toMatch(/kun lesetilgang/i);
   });
 
   it("lar redigering både lese og skrive", async () => {

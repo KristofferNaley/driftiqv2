@@ -10,8 +10,7 @@ import { APP_URL } from "@/lib/urler";
  * — det kan ikke et kall som først kjører etter at svaret er sendt. Prisen er at
  * transaksjonen står åpen mens vi venter (maks 10 s), for ett eksplisitt adminklikk.
  */
-export const POST = orgRute<{ webhookId: string }>({
-  nivaa: "admin",
+export const POST = orgRute<{ webhookId: string }>("innstillinger.endre", {
   handler: async ({ db, orgId, params }) => {
     const [krok] = await db
       .select()

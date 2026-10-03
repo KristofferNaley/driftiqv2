@@ -1,9 +1,7 @@
 import { lesKropp, orgRute } from "@/lib/api";
 import { hentOppgaver, oppgaveInn, opprettOppgave } from "@/lib/oppgaver";
 
-export const GET = orgRute({
-  nivaa: "lesing",
-  modul: "tasks",
+export const GET = orgRute("oppgaver.se", {
   // `?deaktiverte=1` tar med de avsluttede. Uten den er de ute — se hentOppgaver.
   handler: ({ db, orgId, req }) =>
     hentOppgaver(db, orgId, {
@@ -11,8 +9,6 @@ export const GET = orgRute({
     }),
 });
 
-export const POST = orgRute({
-  nivaa: "redigering",
-  modul: "tasks",
+export const POST = orgRute("oppgaver.endre", {
   handler: async ({ db, orgId, req }) => opprettOppgave(db, orgId, await lesKropp(req, oppgaveInn)),
 });

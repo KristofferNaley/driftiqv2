@@ -1,9 +1,7 @@
 import { orgRute, ugyldig } from "@/lib/api";
 import { hentKontakter, kontaktInn, opprettKontakt } from "@/lib/oppslagstavle";
 
-export const GET = orgRute({
-  nivaa: "lesing",
-  modul: "oppslagstavle",
+export const GET = orgRute("oppslagstavle.se", {
   handler: ({ db, orgId }) => hentKontakter(db, orgId),
 });
 
@@ -11,9 +9,7 @@ export const GET = orgRute({
  * Multipart: `{ brukerId, visTelefon, visEpost }` i `data` (JSON), bildet valgfritt i `fil`. Orgadmin — det er
  * personopplysninger som publiseres på veggen i oppgangen.
  */
-export const POST = orgRute({
-  nivaa: "admin",
-  modul: "oppslagstavle",
+export const POST = orgRute("oppslagstavle.administrer", {
   handler: async ({ db, orgId, req }) => {
     const skjema = await req.formData();
     const fil = skjema.get("fil");

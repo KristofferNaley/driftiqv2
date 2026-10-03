@@ -3,13 +3,13 @@ import { aktorFor } from "@/lib/aktor";
 import { hentBruker, tilSvar } from "@/lib/api";
 import { fullforOAuth, orgFraState } from "@/lib/fikenkobling";
 import { appUrlFra, callbackUrl } from "@/lib/fikenurl";
-import { krevOrgAdmin } from "@/lib/tilgang";
+import { hentTilgang, krevRettighet } from "@/lib/tilgang";
 
 /**
  * Fikens OAuth-callback. Registrert hos Fiken som `<app-vert>/api/okonomi/fiken/callback`,
  * uten org i stien — org-id-en kommer i signert `state`. Derfor kan ruta ikke bruke
  * `orgRute`, og gjør det wrapperen ellers gjør, i samme rekkefølge: sesjon → withOrg →
- * kontoadmin-gate → handling. Svaret er en redirect til Integrasjon-fanen, bygget fra Host.
+ * rettighetsgaten (`okonomi.administrer`) → handling. Svaret er en redirect til Integrasjon-fanen, bygget fra Host.
  */
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
@@ -25,7 +25,7 @@ export async function GET(req: Request) {
     const orgId = orgFraState(state);
     const bruker = await hentBruker(req);
     await withOrg(orgId, async (db) => {
-      await krevOrgAdmin(db, orgId, bruker);
+      krevRettighet(await hentTilgang(db, orgId, bruker), "okonomi.administrer");
       await fullforOAuth(db, orgId, aktorFor(bruker), code, callbackUrl(req));
     });
     return tilbake();

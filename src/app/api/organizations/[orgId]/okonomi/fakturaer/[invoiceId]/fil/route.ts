@@ -6,9 +6,7 @@ import { FAKTURA_FILMAPPE, hentFaktura, lastOppFakturafil, slettFakturafil } fro
 type P = { invoiceId: string };
 
 /** Vedlegget — vises inline i dokumentviseren med `?inline`, ellers nedlasting. */
-export const GET = orgRute<P>({
-  nivaa: "lesing",
-  modul: "okonomi",
+export const GET = orgRute<P>("okonomi.se", {
   handler: async ({ db, orgId, params, req }) => {
     const f = await hentFaktura(db, orgId, params.invoiceId);
     if (!f.fileName) throw new ApiFeil(404, "Ingen fil lastet opp");
@@ -27,9 +25,7 @@ export const GET = orgRute<P>({
   },
 });
 
-export const POST = orgRute<P>({
-  nivaa: "redigering",
-  modul: "okonomi",
+export const POST = orgRute<P>("okonomi.endre", {
   handler: async ({ db, orgId, params, req }) => {
     const form = await req.formData();
     const fil = form.get("file");
@@ -38,8 +34,6 @@ export const POST = orgRute<P>({
   },
 });
 
-export const DELETE = orgRute<P>({
-  nivaa: "redigering",
-  modul: "okonomi",
+export const DELETE = orgRute<P>("okonomi.endre", {
   handler: ({ db, orgId, params }) => slettFakturafil(db, orgId, params.invoiceId),
 });

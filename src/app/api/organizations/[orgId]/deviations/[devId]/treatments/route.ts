@@ -7,9 +7,7 @@ import { aktorFor } from "@/lib/aktor";
  * dokumentasjonskjeden som havner i internkontrollpermen, og den er bare troverdig hvis
  * innleggene står som de ble skrevet.
  */
-export const POST = orgRute<{ devId: string }>({
-  nivaa: "redigering",
-  modul: "avvik",
+export const POST = orgRute<{ devId: string }>("avvik.journal", {
   handler: async ({ db, orgId, params, bruker, req }) =>
     leggTilBehandling(db, orgId, params.devId, aktorFor(bruker), await lesKropp(req, behandlingInn)),
 });

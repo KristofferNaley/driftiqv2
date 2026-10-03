@@ -7,9 +7,7 @@ import { kobleTilMedNokkel, nokkelInn } from "@/lib/fikenkobling";
  * lib-funksjonen 404 — Fikens vilkår forbyr personlig nøkkel i en tredjepartsapp.
  * Nøkkelen krypteres før den lagres og logges aldri.
  */
-export const POST = orgRute({
-  nivaa: "admin",
-  modul: "okonomi",
+export const POST = orgRute("okonomi.administrer", {
   handler: async ({ db, orgId, bruker, req }) =>
     kobleTilMedNokkel(db, orgId, aktorFor(bruker), await lesKropp(req, nokkelInn)),
 });

@@ -4,15 +4,11 @@ import { arkiverInn, arkiverKontrakt, gjenopprettKontrakt } from "@/lib/kontrakt
 type P = { contractId: string };
 
 /** Arkiverer — sletter aldri. Utløpte avtaler har verdi som historikk. */
-export const POST = orgRute<P>({
-  nivaa: "redigering",
-  modul: "kontrakter",
+export const POST = orgRute<P>("kontrakter.endre", {
   handler: async ({ db, orgId, params, req }) =>
     arkiverKontrakt(db, orgId, params.contractId, await lesKropp(req, arkiverInn)),
 });
 
-export const DELETE = orgRute<P>({
-  nivaa: "redigering",
-  modul: "kontrakter",
+export const DELETE = orgRute<P>("kontrakter.endre", {
   handler: ({ db, orgId, params }) => gjenopprettKontrakt(db, orgId, params.contractId),
 });

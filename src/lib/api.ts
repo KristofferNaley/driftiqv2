@@ -13,9 +13,10 @@
  *
  *   1. henter sesjonen — ingen sesjon ⇒ 401
  *   2. åpner `withOrg(orgId)` slik at RLS-konteksten er satt for alt som følger
- *   3. kjører tilgangsgaten for det nivået ruta krever
- *   4. sjekker at modulen er aktivert — ETTER tilgangsgaten, så modulstatusen ikke røpes
- *      til noen utenfor organisasjonen
+ *   3. regner ut brukerens effektive tilgang og krever RETTIGHETEN ruta oppgir
+ *      (`orgRute("oppgaver.kvitter_manuelt", …)`, kartet ligger i `rettigheter.ts`)
+ *   4. sjekker at rettighetens modul er aktivert — ETTER tilgangsgaten, så modulstatusen
+ *      ikke røpes til noen utenfor organisasjonen
  *   5. kaller handleren, som får en `db` som allerede har kontekst
  *
  * Å hoppe over et steg er ikke mulig: det finnes ingen annen vei til `db`.
@@ -26,22 +27,20 @@ import { withOrg, withoutRls, type Db } from "../db/client";
 import { organizations } from "../db/schema/organizations";
 import { users, type User } from "../db/schema/users";
 import { auth } from "./auth";
-import { modulErAktivert, type ModulNokkel } from "./moduler";
-import {
-  Tilgangsfeil,
-  krevOrgAdmin,
-  krevPlattformadmin,
-  krevOrgRedigering,
-  krevOrgTilgang,
-} from "./tilgang";
-
-/** Hva ruta krever av den innloggede. Speiler de tre gatene i tilgang.ts. */
-export type Nivaa = "lesing" | "redigering" | "admin";
+import { ALLE_MODULER, modulErAktivert, type ModulNokkel } from "./moduler";
+import { RETTIGHETER, type EffektivTilgang, type Rettighet, type Rettighetsdef } from "./rettigheter";
+import { Tilgangsfeil, hentTilgang, krevPlattformadmin, krevRettighet } from "./tilgang";
 
 export type Kontekst<P = Record<string, string>> = {
   db: Db;
   orgId: string;
   bruker: User;
+  /**
+   * Brukerens effektive tilgang i org-en. For handlere som graderer innenfor én rute (et
+   * felt som krever mer enn resten) eller skal skjule sensitive saker — gaten for selve
+   * ruta har allerede kjørt.
+   */
+  tilgang: EffektivTilgang;
   params: P;
   req: Request;
   /**
@@ -89,10 +88,12 @@ export async function hentBruker(req: Request): Promise<User> {
   return bruker;
 }
 
-async function krevNivaa(db: Db, orgId: string, bruker: User, nivaa: Nivaa): Promise<void> {
-  if (nivaa === "lesing") await krevOrgTilgang(db, orgId, bruker);
-  else if (nivaa === "redigering") await krevOrgRedigering(db, orgId, bruker);
-  else await krevOrgAdmin(db, orgId, bruker);
+/** Modulnøkkelen aktiveringsgaten skal sjekke, eller null (felles/administrasjon). */
+function aktiveringsmodul(nokkel: Rettighet): ModulNokkel | null {
+  const modul = (RETTIGHETER[nokkel] as Rettighetsdef).modul;
+  return modul && (ALLE_MODULER as readonly string[]).includes(modul)
+    ? (modul as ModulNokkel)
+    : null;
 }
 
 async function krevModul(db: Db, orgId: string, modul: ModulNokkel): Promise<void> {
@@ -125,16 +126,19 @@ export function tilSvar(e: unknown): Response {
 /**
  * Bygger en Next-rutehandler for et org-endepunkt.
  *
- * `modul` er valgfri bare for endepunkter som ikke tilhører en modul (org-metadata,
- * brukerliste). Alt annet skal oppgi den.
+ * Rettigheten er PÅKREVD og bestemmer både tilgangen og modulgaten — før BL-185 var `modul`
+ * valgfri, og en ny modulrute uten den var åpen for kunder som ikke hadde modulen (som
+ * `vendors/[id]/qr-info`). `tests/rettigheter.test.ts` går gjennom alle rutefilene.
  */
-export function orgRute<P extends Record<string, string> = Record<string, string>>(opts: {
-  nivaa: Nivaa;
-  modul?: ModulNokkel;
-  handler: (ctx: Kontekst<P>) => Promise<unknown>;
-  /** Status ved suksess. 204 sender ingen kropp — brukes av DELETE, som i v1. */
-  status?: number;
-}) {
+export function orgRute<P extends Record<string, string> = Record<string, string>>(
+  rettighet: Rettighet,
+  opts: {
+    handler: (ctx: Kontekst<P>) => Promise<unknown>;
+    /** Status ved suksess. 204 sender ingen kropp — brukes av DELETE, som i v1. */
+    status?: number;
+  },
+) {
+  const modul = aktiveringsmodul(rettighet);
   return async (req: Request, ctx: { params: Promise<P & { orgId: string }> }) => {
     try {
       const params = await ctx.params;
@@ -158,12 +162,14 @@ export function orgRute<P extends Record<string, string> = Record<string, string
       const etterpaa: Array<() => Promise<void>> = [];
 
       const resultat = await withOrg(orgId, async (db) => {
-        await krevNivaa(db, orgId, bruker, opts.nivaa);
-        if (opts.modul) await krevModul(db, orgId, opts.modul);
+        const tilgang = await hentTilgang(db, orgId, bruker);
+        krevRettighet(tilgang, rettighet);
+        if (modul) await krevModul(db, orgId, modul);
         return opts.handler({
           db,
           orgId,
           bruker,
+          tilgang,
           params,
           req,
           etterCommit: (fn) => etterpaa.push(fn),

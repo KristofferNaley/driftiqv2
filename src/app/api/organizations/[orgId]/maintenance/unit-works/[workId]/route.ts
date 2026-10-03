@@ -3,18 +3,16 @@ import { arbeidEndring, endreArbeid, hentArbeid, slettArbeid } from "@/lib/vedli
 
 type P = { workId: string };
 
-export const GET = orgRute<P>({
-  nivaa: "lesing", modul: "vedlikehold",
+export const GET = orgRute<P>("vedlikehold.se", {
   handler: ({ db, orgId, params }) => hentArbeid(db, orgId, params.workId),
 });
 
-export const PUT = orgRute<P>({
-  nivaa: "redigering", modul: "vedlikehold",
+export const PUT = orgRute<P>("vedlikehold.endre", {
   handler: async ({ db, orgId, params, req }) =>
     endreArbeid(db, orgId, params.workId, await lesKropp(req, arbeidEndring)),
 });
 
-export const DELETE = orgRute<P>({
-  nivaa: "redigering", modul: "vedlikehold", status: 204,
+export const DELETE = orgRute<P>("vedlikehold.endre", {
+  status: 204,
   handler: ({ db, orgId, params }) => slettArbeid(db, orgId, params.workId),
 });

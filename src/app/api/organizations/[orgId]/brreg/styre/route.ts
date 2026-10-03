@@ -12,8 +12,7 @@ import { hentOrg } from "@/lib/organisasjon";
  * `redigering`, ikke `admin`: å opprette brukere krever bare redigering (HMS-ansvaret ligger
  * ofte hos et styremedlem), og dette er første steg i nettopp den flyten.
  */
-export const GET = orgRute({
-  nivaa: "redigering",
+export const GET = orgRute("brukere.endre", {
   handler: async ({ db, orgId }) => {
     const org = await hentOrg(db, orgId);
     if (!org.orgNr) return { status: "mangler-orgnr" as const, orgNr: null, styre: [] };

@@ -15,12 +15,25 @@ import {
   SUPPORT_SESJON_MAKS_TIMER,
   Tilgangsfeil,
   abonnementUtlopt,
-  harOrgAdmin,
-  krevOrgAdmin,
-  krevOrgRedigering,
+  harRettighet,
+  hentTilgang,
   krevOrgTilgang,
+  krevRettighet,
   supportSesjonUtlop,
 } from "../src/lib/tilgang";
+import type { Rettighet } from "../src/lib/rettigheter";
+import type { Db } from "../src/db/client";
+
+/**
+ * De gamle tre gatene uttrykt som rettigheter (BL-185): «redigering» er en driftsrettighet
+ * som krever Redigere, «admin» en som krever Kontoadmin. Testene under er de samme som før
+ * omleggingen — dagens nivåer skal gi nøyaktig samme svar gjennom rettighetskartet.
+ */
+const krev = (n: Rettighet) => async (db: Db, orgId: string, b: User) =>
+  krevRettighet(await hentTilgang(db, orgId, b), n);
+const krevOrgRedigering = krev("oppgaver.endre");
+const krevOrgAdmin = krev("brukere.endre");
+const harOrgAdmin = (db: Db, orgId: string, b: User) => harRettighet(db, orgId, b, "brukere.endre");
 
 let eierPool: Pool;
 let eier: PoolClient;
@@ -135,7 +148,7 @@ describe("tilgangsnivåer", () => {
     expect(await gate(org, (db) => krevOrgTilgang(db, org, b))).toBeNull();
     // … men ingenting som endrer.
     expect((await gate(org, (db) => krevOrgRedigering(db, org, b)))?.message).toMatch(
-      /kun visningstilgang/i,
+      /kun lesetilgang/i,
     );
     expect(await gate(org, (db) => krevOrgAdmin(db, org, b))).not.toBeNull();
   });

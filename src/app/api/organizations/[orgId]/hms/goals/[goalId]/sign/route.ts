@@ -10,12 +10,11 @@ type P = { goalId: string };
  * `lesing` og ikke `redigering`: å signere er ikke å redigere målet, og et styremedlem med
  * visningstilgang skal kunne bekrefte at de kjenner det.
  */
-export const POST = orgRute<P>({
-  nivaa: "lesing", modul: "internkontroll",
+export const POST = orgRute<P>("internkontroll.signer", {
   handler: ({ db, orgId, params, bruker }) => signerMal(db, orgId, params.goalId, bruker.id),
 });
 
-export const DELETE = orgRute<P>({
-  nivaa: "lesing", modul: "internkontroll", status: 204,
+export const DELETE = orgRute<P>("internkontroll.signer", {
+  status: 204,
   handler: ({ db, orgId, params, bruker }) => fjernSignatur(db, orgId, params.goalId, bruker.id),
 });
