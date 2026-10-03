@@ -10,6 +10,8 @@ import { z } from "zod";
 import type { Db } from "../db/client";
 import { userOrgMemberships, users } from "../db/schema/users";
 import { ikkeFunnet } from "./api";
+import { tillater, type EffektivTilgang, type Rettighet } from "./rettigheter";
+import { lesTilgang } from "./tilgang";
 import { VARSEL_NOKLER, VARSEL_STANDARD, type VarselNokkel } from "./varselvalg";
 
 export { VARSLER, VARSEL_STANDARD } from "./varselvalg";
@@ -53,26 +55,36 @@ async function hentMedlemskap(db: Db, orgId: string, brukerId: string) {
  *
  * Går til hver enkelt som har bedt om det, ikke til én felles adresse per organisasjon slik
  * v1 gjorde før 2026. Deaktiverte brukere og brukere uten e-post faller ut.
+ *
+ * `rettighet` (BL-185): bare de som har den, får varselet — Ingen i Kontrakter gir ingen
+ * e-post om kontrakter. Hver mottaker kommer med sin `tilgang`, så kallstedet kan fjerne
+ * sensitive saker fra innholdet for den som ikke ser dem.
  */
 export async function mottakere(
   db: Db,
   orgId: string,
   nokkel: VarselNokkel,
-): Promise<Array<{ id: string; navn: string; epost: string }>> {
+  rettighet?: Rettighet,
+): Promise<Array<{ id: string; navn: string; epost: string; tilgang: EffektivTilgang | null }>> {
   const rader = await db
     .select({
       id: users.id,
       navn: users.name,
       epost: users.email,
-      prefs: userOrgMemberships.notificationPrefs,
+      m: userOrgMemberships,
     })
     .from(userOrgMemberships)
     .innerJoin(users, eq(users.id, userOrgMemberships.userId))
     .where(and(eq(userOrgMemberships.orgId, orgId), eq(users.active, true)));
 
-  return rader
-    .filter((r) => Boolean(r.epost) && lesPrefs(r.prefs)[nokkel] === true)
-    .map((r) => ({ id: r.id, navn: r.navn, epost: r.epost }));
+  const ut = [];
+  for (const r of rader) {
+    if (!r.epost || lesPrefs(r.m.notificationPrefs)[nokkel] !== true) continue;
+    const tilgang = await lesTilgang(db, r.m);
+    if (rettighet && !(tilgang && tillater(tilgang, rettighet))) continue;
+    ut.push({ id: r.id, navn: r.navn, epost: r.epost, tilgang });
+  }
+  return ut;
 }
 
 /** Om ÉN bruker vil ha ett bestemt varsel i én organisasjon. */

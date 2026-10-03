@@ -9,6 +9,25 @@ Beslutninger fra før denne fila (28.09.2026) står der de ble tatt: `README.md`
 
 ---
 
+## 03.10.2026 — RLS: modultilgang og sensitive saker i policyene, bruker i transaksjonen (BL-185)
+
+**Hva:** `withOrg` tar en valgfri `brukerId` som settes som `app.user_id`. Policyene på
+modulenes tabeller krever i tillegg `rls_les(modul)` og, for sakstabeller,
+`NOT sensitive OR rls_sensitiv(modul)` — SQL-funksjoner (SECURITY DEFINER, STABLE) som regner
+effektiv tilgang. Uten bruker gjelder bare org-isolasjonen.
+
+**Hvorfor:** Kravet er at en bruker uten Lese får null rader også ved en spørring som glemmer
+filteret, og at sensitive saker er borte i søk, AI, eksport og tall uten at hver flate må
+huske det. Det er samme tanke som tenant-RLS: to uavhengige lag.
+
+**Alternativer:**
+- *Bare rutegate + applikasjonsfiltre.* Forkastet: søket, AI-verktøyene og dashbordet leser
+  på tvers av moduler, og hver ny flate ville vært en ny mulighet til å lekke.
+- *Kreve bruker i hver `withOrg` (feile lukket uten).* Forkastet foreløpig: jobber, skjerm,
+  webhooks og 230 testkall har ingen person å avgrense etter. Tenantaksen feiler fortsatt
+  lukket; det er modulaksen som er åpen uten bruker.
+- *Tilgang som `SET ROLE` per nivå.* Forkastet: kundenes egne nivåer er data, ikke roller.
+
 ## 03.10.2026 — Tilgang: navngitte rettigheter i koden, Ingen/Lese/Redigere i UI (BL-185)
 
 **Hva:** Hver org-rute oppgir én rettighet (`orgRute("oppgaver.kvitter_manuelt", …)`) fra

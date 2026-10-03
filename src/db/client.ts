@@ -103,7 +103,7 @@ export const appPool = new Pool({
 // Kontekst
 // ---------------------------------------------------------------------------------------
 
-type Kontekst = { orgId: string; db: Db };
+type Kontekst = { orgId: string; db: Db; brukerId: string | null };
 
 const kontekstLager = new AsyncLocalStorage<Kontekst>();
 
@@ -141,8 +141,20 @@ export class KryssendeOrgKontekst extends Error {
  *
  * Kall inni et kall med samme org gjenbruker den ytre transaksjonen. Med en *annen* org kastes
  * `KryssendeOrgKontekst` — se klassen over for hvorfor.
+ *
+ * ## Med og uten bruker (BL-185)
+ *
+ * `opts.brukerId` setter `app.user_id`, og da filtrerer policyene i tillegg på brukerens
+ * modultilgang og «Ser sensitive» (`src/db/rls/tilgang.ts`): Ingen i Avvik gir null rader
+ * fra avvikstabellene, også ved en spørring som glemmer filteret. `orgRute` sender alltid
+ * brukeren. UTEN bruker — bakgrunnsjobber, skjermen, webhooks, tester — gjelder bare
+ * org-isolasjonen, som før BL-185: det finnes ingen person å avgrense etter.
  */
-export async function withOrg<T>(orgId: string, fn: (db: Db) => Promise<T>): Promise<T> {
+export async function withOrg<T>(
+  orgId: string,
+  fn: (db: Db) => Promise<T>,
+  opts: { brukerId?: string } = {},
+): Promise<T> {
   if (typeof orgId !== "string" || orgId.trim() === "") {
     throw new ManglendeOrgKontekst(orgId);
   }
@@ -150,6 +162,10 @@ export async function withOrg<T>(orgId: string, fn: (db: Db) => Promise<T>): Pro
   const ytre = kontekstLager.getStore();
   if (ytre) {
     if (ytre.orgId !== orgId) throw new KryssendeOrgKontekst(ytre.orgId, orgId);
+    // En indre kontekst kan ikke bytte bruker: transaksjonen har ÉN `app.user_id`.
+    if (opts.brukerId && ytre.brukerId !== opts.brukerId) {
+      throw new Error("withOrg: indre kall med en annen bruker enn den ytre transaksjonen");
+    }
     return fn(ytre.db);
   }
 
@@ -158,10 +174,13 @@ export async function withOrg<T>(orgId: string, fn: (db: Db) => Promise<T>): Pro
     await client.query("BEGIN");
     // Bunden parameter — se modulkommentaren om hvorfor dette ikke er strenginterpolert.
     await client.query("SELECT set_config('app.org_id', $1, true)", [orgId]);
+    if (opts.brukerId) {
+      await client.query("SELECT set_config('app.user_id', $1, true)", [opts.brukerId]);
+    }
     const db = drizzle(client, { schema });
     let resultat: T;
     try {
-      resultat = await kontekstLager.run({ orgId, db }, () => fn(db));
+      resultat = await kontekstLager.run({ orgId, db, brukerId: opts.brukerId ?? null }, () => fn(db));
     } catch (e) {
       await client.query("ROLLBACK");
       throw e;

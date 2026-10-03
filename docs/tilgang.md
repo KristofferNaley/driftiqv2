@@ -50,6 +50,50 @@ Uten dette ville migreringen Redigering → Styremedlem gitt mer enn før.
 - `user_org_memberships.role` holdes i takt (`gammeltNiva`) til alle lesere er over, og
   fjernes da i en egen migrasjon. Den styrer ingenting.
 
+## RLS
+
+`withOrg(orgId, fn, { brukerId })` setter `app.user_id` i tillegg til `app.org_id`, og
+policyene på modulenes tabeller blir `<tenant> AND rls_les('<modul>') [AND (NOT sensitive
+OR rls_sensitiv('<modul>'))]` (`src/db/rls/tilgang.ts`):
+
+- `MODULTABELLER` sier hvilken modul hver tabell tilhører; `DELTE_TABELLER` er de som med
+  vilje ikke gates (leverandørnavn og enheter vises i alle moduler).
+- `rls_modultilgang(modul)` regner nivå → unntak → sluttdato i SQL (SECURITY DEFINER, STABLE)
+  og er bundet til `beregnTilgang` av en test. Policyene kaller den som skalar underspørring,
+  så Postgres evaluerer den én gang per spørring (initPlan), ikke per rad.
+- Uten `app.user_id` (jobber, skjerm, webhooks) er begge sanne: bare org-isolasjonen gjelder.
+- Plattformadmin i support-modus: Redigere overalt, sensitive bare hvis
+  `SUPPORT_SER_SENSITIVE` (nå `false`) — samme konstant som tilgangsgaten.
+- Barnetabeller arver forelderens synlighet: de med EXISTS i `BARNETABELLER` automatisk, de
+  med egen `org_id` gjennom `SENSITIVE_BARN`.
+- `WITH CHECK` krever tenant og sensitiv, ikke modul (en utkvittering skriver avvik på vegne
+  av Oppgaver). Men `INSERT … RETURNING` sjekkes mot lesepolicyen.
+- `rls_skjulte_sensitive(tabell)` gir antallet sensitive saker brukeren ikke ser, bare tallet.
+
+Sensitive saker forsvinner dermed også fra søk, AI-rådgiveren, dashbordtall og eksport, som
+alle kjører i brukerens kontekst. Varsler (`mottakere(…, rettighet)`) går bare til dem med
+tilgang til modulen, og en sensitiv kontrakt nevnes bare for den som ser den — aldri i
+lagets webhook-kanal. Statistikk i plattformpanelet teller rader uten tittel og innhold.
+
+## Sensitive saker
+
+Merkes med `PUT …/<sak>/sensitiv` (`lib/sensitiv.ts`), som krever `<modul>.sensitiv_merk`
+(Redigere + Ser sensitive). Kolonnene `sensitive`, `sensitive_set_by` (navn),
+`sensitive_set_by_user_id` og `sensitive_set_at`. Hendelsesloggen får sakstype og nummer,
+ikke tittel. `GET …/sensitive/<modul>` gir antallet skjulte.
+
+| Modul | Tabeller |
+|---|---|
+| Avvik | `deviations` |
+| Driftslogg | `log_entries` |
+| Internkontroll | `hazards`, `safety_rounds`, `hms_evaluations` |
+| Kontrakter | `contracts` |
+| Dokumentarkiv | `documents` |
+| Økonomi | `supplier_invoices` |
+
+Eierregisteret (`unit_owners`) og parkeringens leietakere/venteliste er personopplysninger
+i hele tabellen, ikke per sak, og har derfor ikke merkingen. De skjules sammen med modulen.
+
 ## Migreringen
 
 `drizzle/0072_tilgangsnivaer.sql` legger til tabellene, enumene, `access_level_id` og

@@ -123,10 +123,20 @@ kompileringsfeil i stedet.
   (`driftiq_v2_app`, underlagt policyene). `APP_DB_PASSWORD` er **påkrevd** — appen nekter
   å starte uten (bevisst strengere enn v1s advarsel-og-fallback).
 - `id` og `org_id` er **varchar**, ikke `uuid` — en `::uuid`-cast i en policy feiler.
+- **Modultilgang og sensitive saker ligger også i RLS (BL-185).** `withOrg(orgId, fn,
+  { brukerId })` setter `app.user_id`, og da gir Ingen i en modul null rader fra modulens
+  tabeller og en sensitiv sak er borte uten «Ser sensitive» — funksjonene `rls_les`/
+  `rls_sensitiv` i `src/db/rls/tilgang.ts`. `orgRute` sender alltid brukeren. Uten bruker
+  (jobber, skjerm, webhooks, tester) gjelder bare org-isolasjonen. `WITH CHECK` krever ikke
+  modul, men en `INSERT … RETURNING` gjør det (SELECT-policyen sjekkes på den nye raden):
+  en rute som skriver i en annen moduls tabell for en bruker uten den modulen, feiler.
 
 **Ny tabell:** skjemafil i `src/db/schema/`, eksportert fra `index.ts` (barrel), og inn i
 `src/db/rls/tables.ts` — `DIREKTE_TABELLER` (egen `org_id`), `BARNETABELLER` (EXISTS mot
-forelder, og da også `FK_INDEKSER`), eller `UNNTATT` med skriftlig grunn.
+forelder, og da også `FK_INDEKSER`), eller `UNNTATT` med skriftlig grunn. I tillegg i
+`src/db/rls/tilgang.ts`: `MODULTABELLER` (modulen den tilhører) eller `DELTE_TABELLER` med
+grunn — `tests/rls-tilgang.test.ts` feiler ellers. Er det en sakstabell der saker kan være
+sensitive: `...sensitivKolonner()` i skjemaet, `SENSITIVE_TABELLER` og `lib/sensitiv.ts`.
 `tests/rls.test.ts` («ingen tenanttabell uten dekning») feiler hvis du glemmer det.
 Gi `org_id` `onDelete: "cascade"` mot `organizations`, ellers stopper «Slett kunde» på
 tabellen og `tests/kundesletting.test.ts` blir rød (01.10.2026).
@@ -216,6 +226,8 @@ tester leser. Glemmer du oppføringen, blir en **test** rød — ikke en kunde:
 | Register | Fil | Testen som fanger glipp |
 |---|---|---|
 | RLS-dekning | `src/db/rls/tables.ts` | `tests/rls.test.ts` |
+| Modultabeller og sensitive saker (RLS) | `src/db/rls/tilgang.ts` | `tests/rls-tilgang.test.ts` |
+| Rettigheter (hver rute har én) | `src/lib/rettigheter.ts` | `tests/rettigheter.test.ts` |
 | Filtabeller (kvote) | `FILTABELLER` i `src/lib/lagring.ts` | `tests/lagring.test.ts` |
 | Moduler + meny | `src/lib/moduler.ts` | — (men én fil, ikke tre som i v1) |
 | AI-verktøy uten org-parameter | `src/lib/ai-verktoy.ts` | `tests/ai.test.ts` |

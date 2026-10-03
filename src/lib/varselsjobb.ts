@@ -72,7 +72,7 @@ export async function kjorVarsler(naa: Date = new Date()) {
       const forsinkede = await forsinkedeOppgaver(db, org.id);
 
       if (erMandag && forsinkede.length > 0) {
-        for (const m of await mottakere(db, org.id, "overdue_task")) {
+        for (const m of await mottakere(db, org.id, "overdue_task", "oppgaver.se")) {
           await sendForsinkedeOppgaver(org.navn, m.epost, forsinkede);
           sendt.forsinkede++;
         }
@@ -119,24 +119,30 @@ export async function kjorVarsler(naa: Date = new Date()) {
 
       const utloper = await utlopendeKontrakter(db, org.id, iDag);
       if (utloper.length > 0) {
-        for (const m of await mottakere(db, org.id, "contract_expiring")) {
-          await sendKontrakterUtloper(org.navn, m.epost, utloper);
+        for (const m of await mottakere(db, org.id, "contract_expiring", "kontrakter.se")) {
+          // Sensitive avtaler bare til den som ser dem (BL-185).
+          const synlige = utloper.filter((k) => !k.sensitiv || m.tilgang?.moduler.kontrakter.serSensitive);
+          if (synlige.length === 0) continue;
+          await sendKontrakterUtloper(org.navn, m.epost, synlige);
           sendt.kontrakter++;
         }
 
-        webhookKo.push({
+        // Webhooken er lagets felles kanal, ikke en bruker med tilgang: sensitive avtaler
+        // står aldri der.
+        const offentlige = utloper.filter((k) => !k.sensitiv);
+        if (offentlige.length > 0) webhookKo.push({
           orgId: org.id,
           melding: {
             hendelse: "kontrakt.utloper",
             tittel:
-              utloper.length === 1
+              offentlige.length === 1
                 ? "1 avtale nærmer seg utløp"
-                : `${utloper.length} avtaler nærmer seg utløp`,
-            tekst: utloper
+                : `${offentlige.length} avtaler nærmer seg utløp`,
+            tekst: offentlige
               .map((k) => `• ${k.tittel}${k.leverandor ? ` (${k.leverandor})` : ""} — ${k.dagerIgjen} dager igjen`)
               .join("\n"),
             lenke: `${APP_URL}/kontrakter`,
-            data: { antall: utloper.length },
+            data: { antall: offentlige.length },
           },
         });
       }
@@ -216,7 +222,12 @@ async function forsinkedeOppgaver(db: Db, orgId: string) {
 /** Kontrakter som treffer en milepæl i dag. */
 async function utlopendeKontrakter(db: Db, orgId: string, iDag: string) {
   const rader = await db
-    .select({ tittel: contracts.title, slutt: contracts.endDate, leverandor: vendors.name })
+    .select({
+      tittel: contracts.title,
+      slutt: contracts.endDate,
+      leverandor: vendors.name,
+      sensitiv: contracts.sensitive,
+    })
     .from(contracts)
     .leftJoin(vendors, eq(vendors.id, contracts.vendorId))
     .where(
@@ -233,6 +244,7 @@ async function utlopendeKontrakter(db: Db, orgId: string, iDag: string) {
     .map((k) => ({
       tittel: k.tittel,
       leverandor: k.leverandor,
+      sensitiv: k.sensitiv,
       dagerIgjen: Math.round((new Date(`${k.slutt!}T00:00:00Z`).getTime() - naa) / 86_400_000),
     }))
     .filter((k) => KONTRAKT_MILEPAELER.has(k.dagerIgjen));

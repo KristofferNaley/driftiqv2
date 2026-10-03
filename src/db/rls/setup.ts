@@ -14,6 +14,7 @@ import {
   UNNTATT,
   sikkertNavn,
 } from "./tables";
+import { RLS_FUNKSJONER, tilgangsvilkar } from "./tilgang";
 
 async function tabellFinnes(client: PoolClient, tabell: string): Promise<boolean> {
   const { rows } = await client.query(
@@ -23,8 +24,13 @@ async function tabellFinnes(client: PoolClient, tabell: string): Promise<boolean
   return rows.length > 0;
 }
 
-async function settPolicy(client: PoolClient, tabell: string, betingelse: string): Promise<void> {
+async function settPolicy(client: PoolClient, tabell: string, tenant: string): Promise<void> {
   const t = sikkertNavn(tabell);
+  // Modultilgang og sensitive saker (BL-185) legges oppå tenantvilkåret — se rls/tilgang.ts.
+  // Lesing krever begge; skriving krever tenant + sensitiv (ikke modul).
+  const tilgang = tilgangsvilkar(tabell);
+  const lese = tilgang ? `(${tenant}) AND ${tilgang.lese}` : tenant;
+  const skrive = tilgang?.skrive ? `(${tenant}) AND ${tilgang.skrive}` : tenant;
   // FORCE er ikke valgfritt: uten den omgår tabelleieren sin egen policy, og hele oppsettet
   // blir dekorasjon i det øyeblikket noen kobler til som eieren.
   await client.query(`ALTER TABLE ${t} ENABLE ROW LEVEL SECURITY`);
@@ -33,9 +39,7 @@ async function settPolicy(client: PoolClient, tabell: string, betingelse: string
   await client.query(`DROP POLICY IF EXISTS ${POLICY_NAVN} ON ${t}`);
   // USING styrer lesing, WITH CHECK styrer skriving. Uten WITH CHECK kan man skrive rader
   // inn i en annen organisasjon selv om man ikke kan lese dem.
-  await client.query(
-    `CREATE POLICY ${POLICY_NAVN} ON ${t} USING (${betingelse}) WITH CHECK (${betingelse})`,
-  );
+  await client.query(`CREATE POLICY ${POLICY_NAVN} ON ${t} USING (${lese}) WITH CHECK (${skrive})`);
 }
 
 /**
@@ -123,6 +127,9 @@ export async function settOpp(
   opts: { approlle: string; apppassord: string; database: string },
 ): Promise<void> {
   await opprettApprolle(client, opts.approlle, opts.apppassord, opts.database);
+
+  // Funksjonene policyene kaller (BL-185). Før policyene: CREATE POLICY validerer uttrykket.
+  for (const stmt of RLS_FUNKSJONER) await client.query(stmt);
 
   for (const stmt of FK_INDEKSER) {
     // Indeksene gjelder tabeller som først finnes når modulen deres er portert. Hopp over

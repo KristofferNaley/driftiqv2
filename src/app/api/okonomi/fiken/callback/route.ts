@@ -24,10 +24,14 @@ export async function GET(req: Request) {
 
     const orgId = orgFraState(state);
     const bruker = await hentBruker(req);
-    await withOrg(orgId, async (db) => {
-      krevRettighet(await hentTilgang(db, orgId, bruker), "okonomi.administrer");
-      await fullforOAuth(db, orgId, aktorFor(bruker), code, callbackUrl(req));
-    });
+    await withOrg(
+      orgId,
+      async (db) => {
+        krevRettighet(await hentTilgang(db, orgId, bruker), "okonomi.administrer");
+        await fullforOAuth(db, orgId, aktorFor(bruker), code, callbackUrl(req));
+      },
+      { brukerId: bruker.id },
+    );
     return tilbake();
   } catch (e) {
     const svar = tilSvar(e);

@@ -161,20 +161,25 @@ export function orgRute<P extends Record<string, string> = Record<string, string
        */
       const etterpaa: Array<() => Promise<void>> = [];
 
-      const resultat = await withOrg(orgId, async (db) => {
-        const tilgang = await hentTilgang(db, orgId, bruker);
-        krevRettighet(tilgang, rettighet);
-        if (modul) await krevModul(db, orgId, modul);
-        return opts.handler({
-          db,
-          orgId,
-          bruker,
-          tilgang,
-          params,
-          req,
-          etterCommit: (fn) => etterpaa.push(fn),
-        });
-      });
+      const resultat = await withOrg(
+        orgId,
+        async (db) => {
+          const tilgang = await hentTilgang(db, orgId, bruker);
+          krevRettighet(tilgang, rettighet);
+          if (modul) await krevModul(db, orgId, modul);
+          return opts.handler({
+            db,
+            orgId,
+            bruker,
+            tilgang,
+            params,
+            req,
+            etterCommit: (fn) => etterpaa.push(fn),
+          });
+        },
+        // RLS avgrenser i tillegg på brukerens modultilgang og sensitive saker (BL-185).
+        { brukerId: bruker.id },
+      );
 
       // Feiler en sidevirkning, skal ikke svaret bli et annet: skrivingen ER fullført.
       for (const fn of etterpaa) {

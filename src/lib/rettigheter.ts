@@ -180,6 +180,12 @@ export const RETTIGHETER = {
   "driftslogg.skriv": { modul: "driftslogg", krav: "redigere", etikett: "Føre logg manuelt" },
 
   // --- AI-rådgiver ----------------------------------------------------------------------
+  "driftslogg.sensitiv_merk": {
+    modul: "driftslogg",
+    krav: "redigere",
+    etikett: "Merke logglinje sensitiv",
+    sensitiv: true,
+  },
   "ai.se": { modul: "ai_radgiver", krav: "lese", etikett: "Spørre rådgiveren" },
   "ai.forbruk": { modul: "ai_radgiver", krav: "kontoadmin", etikett: "Se forbruket (Kontoadmin)" },
 
@@ -217,6 +223,12 @@ export const RETTIGHETER = {
     krav: "redigere",
     etikett: "Opprette, endre, arkivere og slette",
   },
+  "kontrakter.sensitiv_merk": {
+    modul: "kontrakter",
+    krav: "redigere",
+    etikett: "Merke kontrakt sensitiv",
+    sensitiv: true,
+  },
   "dokumentarkiv.se": { modul: "dokumentarkiv", krav: "lese", etikett: "Se og laste ned" },
   "dokumentarkiv.endre": {
     modul: "dokumentarkiv",
@@ -225,6 +237,12 @@ export const RETTIGHETER = {
   },
 
   // --- Internkontroll -------------------------------------------------------------------
+  "dokumentarkiv.sensitiv_merk": {
+    modul: "dokumentarkiv",
+    krav: "redigere",
+    etikett: "Merke dokument sensitivt",
+    sensitiv: true,
+  },
   "internkontroll.se": { modul: "internkontroll", krav: "lese", etikett: "Se internkontrollen" },
   // Signering av HMS-mål krevde bare lesing før BL-185: styret signerer, også varamedlemmer.
   "internkontroll.signer": {
@@ -239,6 +257,12 @@ export const RETTIGHETER = {
   },
 
   // --- Parkering ------------------------------------------------------------------------
+  "internkontroll.sensitiv_merk": {
+    modul: "internkontroll",
+    krav: "redigere",
+    etikett: "Merke risiko, vernerunde eller evaluering sensitiv",
+    sensitiv: true,
+  },
   "parkering.se": { modul: "parkering", krav: "lese", etikett: "Se plasser, leie og lading" },
   "parkering.endre": {
     modul: "parkering",
@@ -265,6 +289,12 @@ export const RETTIGHETER = {
   },
 
   // --- Leverandører ---------------------------------------------------------------------
+  "okonomi.sensitiv_merk": {
+    modul: "okonomi",
+    krav: "redigere",
+    etikett: "Merke faktura sensitiv",
+    sensitiv: true,
+  },
   "leverandorer.se": { modul: "leverandorer", krav: "lese", etikett: "Se leverandører" },
   "leverandorer.endre": {
     modul: "leverandorer",
