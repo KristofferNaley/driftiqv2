@@ -385,6 +385,10 @@ komponenter — endres logikken, må begge med.
   `.kpi-kort` fikk to topplinjer da to sider definerte den hver.
 - Fila har ingen cascade-lag: en regel med smalere maks-bredde må stå **senere** enn
   `--content-max`-regelen for å vinne.
+- **Et token som bare settes i `.pf-side`, finnes ikke i kundeappen**, og en udefinert
+  `var()` feiler stille: regelen faller bort uten varsel. `--ok` manglet slik i vernerunde,
+  internkontroll, parkering, lading og rutinebyggeren (rettet 25.12.2026). Nye tokens
+  defineres i rotblokken og overstyres i `.pf-side`.
 - `--topbar-h` deles av toppbaren og logoblokken i sidemenyen — ellers møtes ikke
   skillelinjene.
 
