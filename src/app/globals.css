@@ -22,6 +22,7 @@
   --accent: #1459e0;
   --accent-rgb: 20, 89, 224;
   --accent2: #0fba81;
+  --ok: var(--accent2); /* statusgrønt; panelet har sin egen verdi i .pf-side */
   --warn: #f5a623;
   --danger: #f04040;
   --text: #e8edf5;
@@ -39,6 +40,7 @@
   --accent: #1459e0;
   --accent-rgb: 20, 89, 224;
   --accent2: #0fba81;
+  --ok: var(--accent2);
   --warn: #e09010;
   --danger: #f04040;
   --text: #0d1b2a;
